@@ -12,6 +12,14 @@ export function formatLocale(locale: Locale): string {
   return FORMAT_LOCALE[locale];
 }
 
+/**
+ * Wraps a left-to-right value (link, email, phone) that is inserted into a sentence, so an Arabic
+ * or Hebrew sentence does not reorder it ("127.0.0.1:3000/login" shown as "login/127.0.0.1:3000").
+ */
+export function isolateLtr(value: string): string {
+  return `⁦${value}⁩`;
+}
+
 /** A calendar date stored as YYYY-MM-DD (no time zone shift). */
 export function formatDay(value: string | null | undefined, locale: Locale): string {
   if (!value) return '';
@@ -41,6 +49,8 @@ export function formatMoney(amount: number | string | null | undefined, currency
   return new Intl.NumberFormat(FORMAT_LOCALE[locale], {
     style: 'currency',
     currency,
+    // "₪" and "$", not "ILS" or "US$" (which also reorders badly inside Arabic text)
+    currencyDisplay: 'narrowSymbol',
     minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(value);

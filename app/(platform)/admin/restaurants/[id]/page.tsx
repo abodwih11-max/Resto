@@ -10,7 +10,7 @@ import { createServerSupabase } from '@/lib/db/server';
 import type { RestaurantProfile } from '@/lib/db/types';
 import { restaurantUrl, siteUrl } from '@/lib/env';
 import { pickLocalized, type Locale } from '@/lib/i18n/config';
-import { formatDateTime, formatDay, formatMoney, formatNumber } from '@/lib/i18n/format';
+import { formatDateTime, formatDay, formatMoney, formatNumber, isolateLtr } from '@/lib/i18n/format';
 import { getRestaurantProfile } from '@/lib/services/restaurants';
 import { CancelForm, NoteForm, OwnerAccountActions, TrialForm } from './forms';
 
@@ -83,7 +83,7 @@ export default async function RestaurantProfilePage({ params, searchParams }: Pr
 
       {query.created ? (
         <Alert tone="success" className="mb-6" title={t(query.created === 'linked' ? 'admin.profile.createdLinked' : 'admin.profile.created')}>
-          {t('admin.profile.loginInstructions', { url: loginUrl })}
+          {t('admin.profile.loginInstructions', { url: isolateLtr(loginUrl) })}
         </Alert>
       ) : null}
       {query.saved ? (

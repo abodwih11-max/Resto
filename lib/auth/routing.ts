@@ -3,6 +3,18 @@ import { safeNextPath } from '@/lib/utils';
 
 type RoutingContext = Pick<SessionContext, 'admin_role' | 'is_platform_admin' | 'memberships'>;
 
+/** Set by proxy.ts: the page that was asked for (layouts do not receive the URL). */
+export const REQUEST_PATH_HEADER = 'x-resto-path';
+
+/**
+ * The requested page when it lies inside `area` ("/admin", "/dashboard"), so a guard in a layout
+ * can send the user back to that exact page after signing in. Anything else gives `area`.
+ */
+export function pathWithin(area: string, requested: string | null | undefined): string {
+  const path = safeNextPath(requested ?? '', area);
+  return path === area || path.startsWith(`${area}/`) || path.startsWith(`${area}?`) ? path : area;
+}
+
 /** Where a signed-in user belongs. */
 export function homePathFor(ctx: RoutingContext): string {
   if (ctx.admin_role === 'admin') return ctx.is_platform_admin ? '/admin' : '/mfa';

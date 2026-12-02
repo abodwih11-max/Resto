@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { REQUEST_PATH_HEADER } from '@/lib/auth/routing';
 
 // Proxy (formerly "middleware") runs before platform pages. It only keeps the Supabase session
 // fresh and sends signed-out visitors of private areas to the login page. Real authorization
@@ -9,7 +10,15 @@ import { NextResponse, type NextRequest } from 'next/server';
 const PRIVATE_PREFIXES = ['/admin', '/dashboard'];
 
 export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  const path = request.nextUrl.pathname;
+  // Rebuilt after each cookie refresh so pages see both the new cookies and the path.
+  const forward = () => {
+    const headers = new Headers(request.headers);
+    headers.set(REQUEST_PATH_HEADER, path + request.nextUrl.search);
+    return NextResponse.next({ request: { headers } });
+  };
+
+  let response = forward();
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return response;
@@ -21,7 +30,7 @@ export async function proxy(request: NextRequest) {
       },
       setAll(cookiesToSet, headers) {
         for (const { name, value } of cookiesToSet) request.cookies.set(name, value);
-        response = NextResponse.next({ request });
+        response = forward();
         for (const { name, value, options } of cookiesToSet) response.cookies.set(name, value, options);
         for (const [header, value] of Object.entries(headers)) response.headers.set(header, value);
       },
@@ -32,7 +41,6 @@ export async function proxy(request: NextRequest) {
   // createServerClient and this call, or sessions get dropped at random.
   const { data } = await supabase.auth.getClaims();
 
-  const path = request.nextUrl.pathname;
   const isPrivate = PRIVATE_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`));
   if (!data?.claims && isPrivate) {
     const login = request.nextUrl.clone();

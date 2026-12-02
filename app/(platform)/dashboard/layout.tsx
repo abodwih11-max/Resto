@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { AppHeader } from '@/components/app-header';
-import { requireMember } from '@/lib/auth/context';
+import { requestedPath, requireMember } from '@/lib/auth/context';
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
-  const ctx = await requireMember('/dashboard');
+  const ctx = await requireMember(await requestedPath('/dashboard'));
   const t = await getTranslations('nav');
   return (
     <div className="min-h-dvh">

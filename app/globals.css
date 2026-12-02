@@ -48,6 +48,12 @@ body {
   @apply bg-stone-50 text-stone-900 antialiased;
 }
 
+/* Browsers give fieldsets a minimum width equal to their widest content, which pushes forms
+   wider than a phone screen. Let them shrink like any other block. */
+fieldset {
+  min-width: 0;
+}
+
 /* Phone numbers, links, emails and codes are always left-to-right, even inside Arabic text. */
 .ltr {
   direction: ltr;

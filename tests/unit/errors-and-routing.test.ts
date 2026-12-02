@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { destinationAfterSignIn, homePathFor } from '@/lib/auth/routing';
+import { destinationAfterSignIn, homePathFor, pathWithin } from '@/lib/auth/routing';
 import type { Membership } from '@/lib/db/types';
 import { fromDbError, toErrorKey } from '@/lib/errors';
 import { authErrorKey } from '@/lib/integrations/auth-admin';
@@ -75,6 +75,15 @@ describe('where people land', () => {
     expect(destinationAfterSignIn(admin, '/admin/restaurants/new')).toBe('/mfa?next=%2Fadmin%2Frestaurants%2Fnew');
     expect(destinationAfterSignIn(admin, null)).toBe('/mfa?next=%2Fadmin');
     expect(destinationAfterSignIn(verifiedAdmin, '/admin/restaurants')).toBe('/admin/restaurants');
+  });
+
+  it('lets a layout guard return to the exact page inside its area', () => {
+    expect(pathWithin('/admin', '/admin/restaurants/abc?created=new')).toBe('/admin/restaurants/abc?created=new');
+    expect(pathWithin('/admin', '/admin?x=1')).toBe('/admin?x=1');
+    expect(pathWithin('/admin', '/administrator')).toBe('/admin');
+    expect(pathWithin('/admin', '/dashboard')).toBe('/admin');
+    expect(pathWithin('/admin', '//evil.example/admin')).toBe('/admin');
+    expect(pathWithin('/dashboard', null)).toBe('/dashboard');
   });
 
   it('honours a requested page only inside the user’s own area', () => {

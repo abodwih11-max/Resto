@@ -6,6 +6,7 @@ import { SubmitButton } from '@/components/submit-button';
 import { Button } from '@/components/ui/button';
 import { Alert } from '@/components/ui/display';
 import { Checkbox, Field, fieldAria, Input, Textarea } from '@/components/ui/form';
+import { isolateLtr } from '@/lib/i18n/format';
 import { generatePassword } from '@/lib/validation/password';
 import {
   addNoteAction,
@@ -148,7 +149,7 @@ export function OwnerAccountActions({ restaurantId, userId }: { restaurantId: st
           </SubmitButton>
         </form>
       </div>
-      {resetState.done ? <Alert tone="success">{t('admin.profile.resetSent', { email: resetState.email ?? '' })}</Alert> : null}
+      {resetState.done ? <Alert tone="success">{t('admin.profile.resetSent', { email: isolateLtr(resetState.email ?? '') })}</Alert> : null}
       {resetState.error ? <Alert tone="error">{t(`errors.${resetState.error}`)}</Alert> : null}
       {open ? (
         setState.done ? (

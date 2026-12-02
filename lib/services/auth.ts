@@ -23,7 +23,7 @@ export async function rememberLocale(locale: Locale) {
     maxAge: YEAR_SECONDS,
     sameSite: 'lax',
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure: siteUrl().startsWith('https://'),
   });
 }
 

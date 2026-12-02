@@ -97,7 +97,8 @@ export function RestaurantBasicsFields({
           </Field>
           <fieldset className="space-y-1.5">
             <legend className="text-sm font-medium text-stone-800">{t('admin.form.enabledLocales')}</legend>
-            <div className="flex h-10 flex-wrap items-center gap-4">
+            {/* min-h, not h: on a phone the three boxes wrap onto a second line */}
+            <div className="flex min-h-10 flex-wrap items-center gap-x-4 gap-y-2">
               {locales.map((locale) => (
                 <label key={locale} className="inline-flex items-center gap-2 text-sm">
                   <Checkbox name="enabled_locales" value={locale} defaultChecked={enabled.includes(locale)} />

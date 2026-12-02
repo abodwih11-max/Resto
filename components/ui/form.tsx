@@ -1,8 +1,9 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
+// min-w-0 lets a control shrink inside a flex row (next to a button) on narrow phones.
 const control =
-  'block w-full rounded-lg border border-stone-300 bg-white px-3 text-stone-900 shadow-xs placeholder:text-stone-400 ' +
+  'block w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-stone-900 shadow-xs placeholder:text-stone-400 ' +
   'focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20 focus:outline-none disabled:bg-stone-100 ' +
   'aria-invalid:border-red-500 aria-invalid:ring-red-500/20';
 

@@ -1,12 +1,18 @@
 import 'server-only';
 
 import { cache } from 'react';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createServerSupabase } from '@/lib/db/server';
 import type { SessionContext } from '@/lib/db/types';
-import { homePathFor } from './routing';
+import { homePathFor, pathWithin, REQUEST_PATH_HEADER } from './routing';
 
 export { homePathFor };
+
+/** The page being rendered, when it is inside `area` (for guards in layouts). */
+export async function requestedPath(area: string): Promise<string> {
+  return pathWithin(area, (await headers()).get(REQUEST_PATH_HEADER));
+}
 
 // Authorization for pages and Server Actions. The decision always comes from the database
 // (get_my_context runs with the caller's verified JWT), never from cookies the browser could edit.
