@@ -1,0 +1,51 @@
+import { PLATFORM_TIME_ZONE, type Locale } from './config';
+
+// Formatting conventions of the region: Levantine month names for Arabic (كانون الأول), Latin digits
+// (as on menus and WhatsApp messages), day-month-year order in English.
+const FORMAT_LOCALE: Record<Locale, string> = {
+  ar: 'ar-PS-u-nu-latn',
+  he: 'he-IL',
+  en: 'en-GB',
+};
+
+export function formatLocale(locale: Locale): string {
+  return FORMAT_LOCALE[locale];
+}
+
+/** A calendar date stored as YYYY-MM-DD (no time zone shift). */
+export function formatDay(value: string | null | undefined, locale: Locale): string {
+  if (!value) return '';
+  const date = new Date(`${value.slice(0, 10)}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return value;
+  return new Intl.DateTimeFormat(FORMAT_LOCALE[locale], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
+}
+
+/** A moment in time, shown in the platform's time zone. */
+export function formatDateTime(value: string | Date | null | undefined, locale: Locale, timeZone = PLATFORM_TIME_ZONE): string {
+  if (!value) return '';
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  return new Intl.DateTimeFormat(FORMAT_LOCALE[locale], {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone,
+  }).format(date);
+}
+
+export function formatMoney(amount: number | string | null | undefined, currency: string, locale: Locale): string {
+  const value = typeof amount === 'string' ? Number(amount) : (amount ?? 0);
+  return new Intl.NumberFormat(FORMAT_LOCALE[locale], {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+}
+
+export function formatNumber(value: number | string, locale: Locale, maximumFractionDigits = 2): string {
+  return new Intl.NumberFormat(FORMAT_LOCALE[locale], { maximumFractionDigits }).format(Number(value));
+}

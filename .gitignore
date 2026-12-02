@@ -11,3 +11,9 @@ supabase/.temp/
 supabase/.branches/
 *.log
 .DS_Store
+next-env.d.ts
+*.tsbuildinfo
+playwright-report/
+test-results/
+blob-report/
+.e2e/
