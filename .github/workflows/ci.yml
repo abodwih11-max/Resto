@@ -68,9 +68,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - uses: supabase/setup-cli@v1
-        with:
-          version: latest
+      # Pinned and installed from npm: setup-cli's "latest" lookup calls the GitHub API, whose
+      # shared rate limit on hosted runners failed the job before any test ran.
+      - name: Install the Supabase CLI
+        run: |
+          npm install --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/supabase-cli" supabase@2.122.1
+          echo "$RUNNER_TEMP/supabase-cli/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Start Supabase (every migration and the seed, Auth, REST API, Mailpit)
         run: supabase start
       - name: Hand the local keys to the app and the tests

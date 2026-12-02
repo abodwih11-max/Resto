@@ -19,7 +19,8 @@
 
 | المكان في لوحة Supabase | القيمة |
 | --- | --- |
-| Authentication → Sign In / Providers → Email | **إيقاف** «Allow new users to sign up» (الحسابات ينشئها المدير فقط) |
+| Authentication → Sign In / Providers | **إيقاف** «Allow new users to sign up» (الحسابات ينشئها المدير فقط) |
+| Authentication → Sign In / Providers → Email | **إبقاء** «Enable Email provider» مفعّلاً: إيقافه يمنع كل دخول بكلمة المرور، حتى للمدير |
 | Authentication → Sign In / Providers → Email | «Confirm email» يمكن تركه كما هو: الحسابات التي ينشئها المدير تُنشأ مؤكدة |
 | Authentication → Passwords | الحد الأدنى 10 أحرف، ويشترط حروفاً وأرقاماً |
 | Authentication → Multi-Factor | تفعيل TOTP (تطبيق المصادقة)، وهو إلزامي لمدير المنصة |
