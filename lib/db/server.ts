@@ -45,8 +45,20 @@ export function createPublicAuthClient() {
 }
 
 /**
+ * Visitor client (publishable key, no session, no cookies): the restaurant page reads exactly what
+ * any visitor may read with it, get_storefront and get_order_confirmation. Stateless, so pages
+ * that use it can be cached.
+ */
+export function createVisitorSupabase() {
+  const { supabaseUrl, supabasePublishableKey } = publicConfig();
+  return createClient(supabaseUrl, supabasePublishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+}
+
+/**
  * Secret-key client: it BYPASSES RLS. Allowed only for the uses listed in CLAUDE.md rule 7:
- * login support (username lookup, rate limits), Auth user management, place_order, cron jobs,
+ * login support (username lookup), rate limits, Auth user management, place_order, cron jobs,
  * webhooks and the AI worker. Never pass its results to the browser unfiltered.
  */
 export function createServiceSupabase() {

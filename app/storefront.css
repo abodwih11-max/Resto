@@ -1,0 +1,138 @@
+/* Restaurant pages only (imported by their root layout after globals.css). The restaurant's
+   branding arrives as variables and data attributes on <body> (lib/storefront/theme.ts). */
+
+/* The "classic" font choice. Fonts download only when a page uses them, script by script. */
+@import '@fontsource/noto-naskh-arabic/400.css';
+@import '@fontsource/noto-naskh-arabic/700.css';
+@import '@fontsource/noto-serif-hebrew/400.css';
+@import '@fontsource/noto-serif-hebrew/700.css';
+@import '@fontsource/noto-serif/400.css';
+@import '@fontsource/noto-serif/700.css';
+
+body.storefront {
+  --sf-muted: color-mix(in srgb, var(--sf-text) 64%, var(--sf-bg));
+  --sf-surface: color-mix(in srgb, var(--sf-text) 5%, var(--sf-bg));
+  --sf-line: color-mix(in srgb, var(--sf-text) 14%, var(--sf-bg));
+  --sf-button-radius: 0.75rem;
+  --sf-card-radius: 1rem;
+  --sf-thumb: 6rem;
+  background-color: var(--sf-bg);
+  color: var(--sf-text);
+  font-family: var(--sf-font);
+}
+
+/* Fonts: each language leads with its own script (as on the platform's pages). */
+body.storefront[data-font='plex']:lang(ar) {
+  --sf-font: 'IBM Plex Sans Arabic', 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+}
+body.storefront[data-font='plex']:lang(he) {
+  --sf-font: 'IBM Plex Sans Hebrew', 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+}
+body.storefront[data-font='plex']:lang(en) {
+  --sf-font: 'IBM Plex Sans', 'IBM Plex Sans Arabic', 'IBM Plex Sans Hebrew', ui-sans-serif, system-ui, sans-serif;
+}
+body.storefront[data-font='noto']:lang(ar) {
+  --sf-font: 'Noto Naskh Arabic', 'Noto Serif', serif;
+}
+body.storefront[data-font='noto']:lang(he) {
+  --sf-font: 'Noto Serif Hebrew', 'Noto Serif', serif;
+}
+body.storefront[data-font='noto']:lang(en) {
+  --sf-font: 'Noto Serif', 'Noto Naskh Arabic', 'Noto Serif Hebrew', serif;
+}
+body.storefront[data-font='system'] {
+  --sf-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Tahoma, sans-serif;
+}
+
+/* Buttons */
+body.storefront[data-buttons='pill'] {
+  --sf-button-radius: 9999px;
+}
+body.storefront[data-buttons='square'] {
+  --sf-button-radius: 0.25rem;
+  --sf-card-radius: 0.375rem;
+}
+
+/* Photo size on product cards */
+body.storefront[data-images='small'] {
+  --sf-thumb: 4.5rem;
+}
+body.storefront[data-images='large'] {
+  --sf-thumb: 7.5rem;
+}
+
+/* Cards */
+.sf-card {
+  border-radius: var(--sf-card-radius);
+  background-color: var(--sf-bg);
+}
+body.storefront[data-cards='elevated'] .sf-card {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 14px rgb(0 0 0 / 0.07);
+}
+body.storefront[data-cards='outlined'] .sf-card {
+  border: 1px solid var(--sf-line);
+}
+body.storefront[data-cards='flat'] .sf-card {
+  background-color: var(--sf-surface);
+}
+
+.sf-button {
+  border-radius: var(--sf-button-radius);
+}
+
+body.storefront :focus-visible {
+  outline-color: var(--sf-accent);
+}
+
+/* Sheets (product, cart): bottom sheets on phones, centred panels on wider screens. */
+dialog.sf-sheet {
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 100%;
+  max-height: 92dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 1.25rem 1.25rem 0 0;
+  background-color: var(--sf-bg);
+  color: var(--sf-text);
+  overscroll-behavior: contain;
+}
+dialog.sf-sheet::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+@media (min-width: 768px) {
+  dialog.sf-sheet {
+    margin: auto;
+    max-width: 34rem;
+    max-height: 88dvh;
+    border-radius: 1.25rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.sf-sheet[open] {
+    animation: sf-rise 180ms ease-out;
+  }
+}
+@keyframes sf-rise {
+  from {
+    transform: translateY(1.5rem);
+  }
+}
+
+/* The page behind an open sheet does not scroll. */
+html:has(dialog.sf-sheet[open]) {
+  overflow: hidden;
+}
+
+/* Category chips scroll sideways without a visible scrollbar. */
+.sf-chips {
+  scrollbar-width: none;
+}
+.sf-chips::-webkit-scrollbar {
+  display: none;
+}
+
+/* Sections land below the sticky category bar. */
+.sf-section {
+  scroll-margin-top: 4.5rem;
+}

@@ -51,6 +51,8 @@ export default async function SettingsPage({ params, searchParams }: Props) {
               description: restaurant.description,
               enabled_locales: restaurant.enabled_locales,
               default_locale: restaurant.default_locale,
+              seo_title: restaurant.seo?.title ?? {},
+              seo_description: restaurant.seo?.description ?? {},
             }}
           />
         ) : null}

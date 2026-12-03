@@ -16,6 +16,10 @@ const LIMITS = {
   reset_ip: { limit: 10, windowSeconds: 600 },
   reset_id: { limit: 3, windowSeconds: 3600 },
   mfa_user: { limit: 10, windowSeconds: 600 },
+  // ordering on restaurant pages: every attempt counts, refused ones too (place_order itself
+  // also allows 10 placed orders per address in 10 minutes, and 3 open orders per phone)
+  order_ip: { limit: 30, windowSeconds: 600 },
+  order_phone: { limit: 10, windowSeconds: 600 },
 } as const;
 
 export type RateLimitBucket = keyof typeof LIMITS;
