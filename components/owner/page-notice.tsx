@@ -16,6 +16,7 @@ export const NOTICES = [
   'branding-saved',
   'profile-saved',
   'branch-saved',
+  'auto-cancel-saved',
 ] as const;
 type Notice = (typeof NOTICES)[number];
 

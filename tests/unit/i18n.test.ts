@@ -50,6 +50,8 @@ describe('message catalogues', () => {
       when: 'x', day: 'x', minutes: 5, shown: '5', amount: '1', groups: 'x', note: 'x', minimum: '1', missing: '1',
       problem: 'x', status: 'x', phone: '1', index: '1', quantity: '1', options: 'x', type: 'x', zone: 'x',
       address: 'x', method: 'x', notes: 'x', category: 'x', restaurant: 'x', products: 'x',
+      // orders and statistics (milestone 6)
+      reason: 'x', numbers: '#1', branch: 'x', first: '1', completed: 1, cancelled: 0, delivery: '1', pickup: '1',
     };
     for (const key of keys(messages)) {
       expect(() => (t as unknown as (k: string, v: object) => string)(key, values), key).not.toThrow();

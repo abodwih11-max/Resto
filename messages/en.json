@@ -96,7 +96,9 @@
     "INVALID_DATE": "Choose a valid date and time.",
     "INVALID_PERIOD": "The end must come after the start, and the period cannot be that long.",
     "PERIOD_IN_PAST": "This period has already ended.",
-    "PAUSE_TOO_LONG": "Orders can be paused for 24 hours at most."
+    "PAUSE_TOO_LONG": "Orders can be paused for 24 hours at most.",
+    "ORDER_TRANSITION_NOT_ALLOWED": "This order cannot move to that status from its current one.",
+    "STALE_STATUS": "This order's status just changed on another device. Check its current status."
   },
   "home": {
     "tagline": "A digital menu in your restaurant’s own look, with orders sent to WhatsApp.",
@@ -397,7 +399,9 @@
       "delivery": "Delivery",
       "settings": "Settings",
       "allRestaurants": "← All my restaurants",
-      "openPage": "Open your page"
+      "openPage": "Open your page",
+      "orders": "Orders",
+      "stats": "Statistics"
     },
     "branchPicker": "Choose a branch",
     "common": {
@@ -450,7 +454,12 @@
         "live": "Your page is live and customers can see it.",
         "demo": "Your page is a preview until the first subscription payment; its orders do not reach you yet.",
         "off": "Your page is switched off. Please contact the platform team."
-      }
+      },
+      "orders": "Orders",
+      "newOrders": "{count, plural, one {# new order is waiting for your answer} other {# new orders are waiting for your answer}}",
+      "noNewOrders": "No new orders right now.",
+      "openOrders": "Open the orders board",
+      "qr": "QR code for tables and posters"
     },
     "menu": {
       "title": "Menu",
@@ -777,7 +786,302 @@
       "closure-added": "Closure added.",
       "branding-saved": "Branding saved.",
       "profile-saved": "Restaurant details saved.",
-      "branch-saved": "Branch settings saved."
+      "branch-saved": "Branch settings saved.",
+      "auto-cancel-saved": "Auto-cancel time saved."
+    },
+    "orders": {
+      "title": "Orders",
+      "intro": "New orders arrive here by themselves, with a sound alert. Confirm each order, then move it step by step until it is handed over.",
+      "views": "Order views",
+      "tabs": {
+        "active": "Current ({shown})",
+        "done": "Finished"
+      },
+      "columns": {
+        "answer": "Waiting for you",
+        "kitchen": "In progress",
+        "ready": "Ready"
+      },
+      "columnEmpty": "Nothing here.",
+      "empty": {
+        "title": "No current orders",
+        "body": "When a customer sends an order it appears here at once. Keep this page open and turn on the sound alert."
+      },
+      "done": {
+        "empty": "No finished orders yet.",
+        "more": "Show older orders"
+      },
+      "search": {
+        "label": "Search orders",
+        "placeholder": "Order number, phone or name",
+        "submit": "Search",
+        "none": "No orders match your search."
+      },
+      "statuses": {
+        "new": "New",
+        "pending_confirmation": "Awaiting confirmation",
+        "accepted": "Accepted",
+        "preparing": "Preparing",
+        "ready": "Ready",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      },
+      "types": {
+        "delivery": "Delivery",
+        "pickup": "Pickup"
+      },
+      "demo": "Demo",
+      "openOrder": "Open order number {number}",
+      "anonymized": "Customer details were deleted after the retention period.",
+      "chat": "WhatsApp",
+      "separator": ", ",
+      "lineNote": "Note: {note}",
+      "deliverTo": "Delivery to {zone}:",
+      "deliverToAddress": "Delivery address:",
+      "orderNote": "Order notes: {note}",
+      "payment": {
+        "cash_on_delivery": "Cash on delivery",
+        "cash_at_pickup": "Cash at pickup"
+      },
+      "total": "Total {amount}",
+      "withDelivery": "(incl. delivery {amount})",
+      "autoCancelAt": "If you don't confirm it, it is cancelled automatically at {time}.",
+      "cancelledBySystem": "Cancelled automatically: not confirmed in time.",
+      "cancelledBecause": "Cancelled: {reason}",
+      "steps": {
+        "accepted": "Accept order",
+        "pending_confirmation": "Check with the customer first",
+        "preparing": "Start preparing",
+        "ready_delivery": "Out for delivery",
+        "ready_pickup": "Ready for pickup",
+        "completed": "Handed over"
+      },
+      "cancel": {
+        "open": "Cancel order",
+        "title": "Why are you cancelling this order?",
+        "otherLabel": "Write the reason",
+        "otherHint": "This stays in your dashboard; the customer does not see it.",
+        "confirm": "Confirm cancellation",
+        "back": "Back"
+      },
+      "reasons": {
+        "customer_request": "The customer asked to cancel",
+        "no_answer": "We could not reach the customer",
+        "item_unavailable": "An item is not available",
+        "too_busy": "Too busy or closing early",
+        "duplicate": "Duplicate order",
+        "not_confirmed": "Not confirmed in time",
+        "other": "Another reason"
+      },
+      "ago": {
+        "now": "just now",
+        "minutes": "{count, plural, one {1 minute ago} other {{shown} minutes ago}}",
+        "hours": "{count, plural, one {1 hour ago} other {{shown} hours ago}}",
+        "days": "{count, plural, one {1 day ago} other {{shown} days ago}}"
+      },
+      "live": {
+        "live": "Updates by itself",
+        "offline": "Connection lost, trying again…",
+        "expired": "Updates stopped.",
+        "reload": "Reload the page",
+        "soundOn": "🔔 Sound alert on",
+        "soundOff": "🔕 Turn on sound alert",
+        "soundBlocked": "The browser blocks sound until you touch the page once.",
+        "arrived": "New order arrived: {numbers}"
+      },
+      "pause": {
+        "receiving": "Taking orders now.",
+        "pausedUntil": "Orders are paused until {time}.",
+        "for": "Pause for:"
+      },
+      "autoCancel": {
+        "title": "Auto-cancel",
+        "intro": "A new order you don't confirm within this time is cancelled by itself, and the customer sees it was cancelled for not being confirmed. This keeps your statistics honest.",
+        "label": "Cancel unconfirmed orders after",
+        "labelBranch": "{branch}: cancel unconfirmed orders after",
+        "minutes": "{shown} minutes",
+        "hours": "{count, plural, one {1 hour} other {{shown} hours}}",
+        "days": "{count, plural, one {1 day} other {{shown} days}}",
+        "save": "Save"
+      },
+      "detail": {
+        "title": "Order {number}",
+        "back": "Back to orders",
+        "placed": "Received {time}",
+        "print": "Print",
+        "next": "Next step",
+        "items": "Items",
+        "subtotal": "Subtotal",
+        "deliveryFee": "Delivery fee",
+        "total": "Total",
+        "history": "Order history",
+        "by": "by {name}",
+        "actors": {
+          "customer": "Sent by the customer",
+          "system": "Automatically by the system",
+          "member": "Restaurant team",
+          "platform": "Platform team"
+        },
+        "customer": "Customer",
+        "name": "Name",
+        "phone": "Phone",
+        "type": "Type",
+        "address": "Address",
+        "payment": "Payment",
+        "notes": "Notes",
+        "cancelReason": "Cancellation reason",
+        "customerOrders": "Orders from this number: {total} ({completed} completed, {cancelled} cancelled), the first on {first}.",
+        "firstOrder": "This is the first order from this number."
+      },
+      "blocked": {
+        "link": "Blocked numbers",
+        "title": "Blocked numbers",
+        "intro": "A blocked number cannot order from your restaurant. Use blocking for fake or abusive orders only.",
+        "addTitle": "Block a number",
+        "listTitle": "{count, plural, one {# blocked number} other {# blocked numbers}}",
+        "empty": "No blocked numbers.",
+        "byOn": "Blocked by {name} on {date}",
+        "on": "Blocked on {date}",
+        "unblock": "Unblock",
+        "unblockConfirm": "Confirm unblock",
+        "back": "Back",
+        "cardTitle": "Block this number",
+        "cardIntro": "For fake or abusive orders: this number will not be able to order from your restaurant.",
+        "isBlocked": "This number is blocked and cannot order.",
+        "block": "Block this number",
+        "confirm": "Confirm block",
+        "phone": "Phone number",
+        "country": "Country code",
+        "reason": "Reason (optional)",
+        "reasonHint": "For you and your team only; the customer does not see it.",
+        "add": "Block number",
+        "added": "Number blocked."
+      }
+    },
+    "stats": {
+      "title": "Statistics",
+      "intro": "How your restaurant is doing: visits, orders and sales, what people order most, and where they come from.",
+      "period": {
+        "label": "Period",
+        "presets": {
+          "today": "Today",
+          "7": "Last 7 days",
+          "30": "Last 30 days",
+          "90": "Last 90 days"
+        },
+        "custom": "Another period",
+        "from": "From",
+        "to": "To",
+        "show": "Show",
+        "oneDay": "{day}",
+        "between": "{from} to {to}"
+      },
+      "tiles": {
+        "visitors": "Visitors",
+        "menuViews": "{count, plural, one {1 menu view} other {{shown} menu views}}",
+        "confirmed": "Confirmed orders",
+        "ofPlaced": "Sent: {shown}",
+        "sales": "Sales",
+        "salesNote": "From confirmed orders",
+        "average": "Average order",
+        "whatsapp": "WhatsApp opened",
+        "whatsappNote": "Taps on the send-order button",
+        "cancelled": "Cancelled orders",
+        "autoCancelled": "Automatically: {shown}"
+      },
+      "funnel": {
+        "title": "From visit to handover",
+        "intro": "How many visitors started an order, and how many orders were sent, accepted and handed over. Shares are of visitors.",
+        "visitors": "Visited the menu",
+        "checkout": "Opened the cart to order",
+        "placed": "Sent an order",
+        "confirmed": "Orders you accepted",
+        "completed": "Orders handed over"
+      },
+      "sources": {
+        "title": "Where visitors come from",
+        "intro": "QR codes tell you about visits from tables and posters.",
+        "none": "No visits in this period.",
+        "names": {
+          "direct": "Direct or from WhatsApp",
+          "qr-table": "Table QR",
+          "qr-poster": "Poster QR",
+          "qr-flyer": "Flyer QR",
+          "qr": "QR code",
+          "search": "Search engines",
+          "social": "Social media",
+          "other_site": "Other websites"
+        }
+      },
+      "daily": {
+        "confirmedTitle": "Confirmed orders per day",
+        "visitorsTitle": "Visitors per day",
+        "confirmedTip": "{day} — confirmed: {shown}",
+        "visitorsTip": "{day} — visitors: {shown}",
+        "tableTitle": "Day by day",
+        "showTable": "Show the table",
+        "day": "Day",
+        "visitors": "Visitors",
+        "placed": "Orders",
+        "confirmed": "Confirmed",
+        "sales": "Sales"
+      },
+      "products": {
+        "title": "Most ordered",
+        "intro": "From confirmed orders in this period.",
+        "none": "No confirmed orders in this period.",
+        "product": "Product",
+        "quantity": "Quantity",
+        "orders": "Orders",
+        "sales": "Sales"
+      },
+      "statuses": {
+        "title": "Orders by status",
+        "intro": "Where each order sent in this period stands now.",
+        "none": "No orders in this period.",
+        "names": {
+          "new": "New",
+          "pending_confirmation": "Awaiting confirmation",
+          "accepted": "Accepted",
+          "preparing": "Preparing",
+          "ready": "Ready",
+          "completed": "Completed",
+          "cancelled": "Cancelled"
+        },
+        "types": "Of the confirmed orders: delivery {delivery}, pickup {pickup}."
+      },
+      "notes": {
+        "full": "Demo orders are not counted. A confirmed order is one you accepted and did not cancel later; sales and the average order come from these only. Visits are counted without any personal data.",
+        "products": "Quantities come from confirmed orders, without demo orders."
+      }
+    },
+    "qr": {
+      "title": "QR code",
+      "intro": "Print it for tables and posters: whoever scans it with a phone camera opens your menu and orders, and your statistics show how many visits came from it.",
+      "where": {
+        "title": "Where will you put it?",
+        "intro": "Each place gets its own code, so you know where visits come from.",
+        "options": {
+          "qr-table": "Tables",
+          "qr-poster": "Posters and window",
+          "qr-flyer": "Printed flyers",
+          "qr": "General"
+        },
+        "address": "The address it opens:"
+      },
+      "use": {
+        "title": "Use it",
+        "download": "Download image (PNG)",
+        "print": "Print or save as PDF",
+        "printHint": "The print button prints the card alone; in the print window you can choose “Save as PDF”.",
+        "testHint": "Try it before printing: point your phone camera at the code and check that it opens your page."
+      },
+      "card": {
+        "label": "The printed card",
+        "scan": "Scan to see the menu and order",
+        "alt": "QR code that opens {address}",
+        "note": "This is how the card prints, in your page's languages."
+      }
     }
   },
   "storefront": {
@@ -940,7 +1244,16 @@
       },
       "demoTitle": "Your demo order #{number}",
       "demo": "This restaurant is not taking orders yet, so we did not send this message to anyone. This is what the order message will look like.",
-      "back": "Back to the menu"
+      "back": "Back to the menu",
+      "reason": "Reason: {reason}",
+      "reasons": {
+        "not_confirmed": "The restaurant did not confirm it in time",
+        "customer_request": "At your request",
+        "no_answer": "We could not reach you",
+        "item_unavailable": "An item is not available",
+        "too_busy": "The restaurant is very busy right now",
+        "duplicate": "Duplicate order"
+      }
     },
     "whatsapp": {
       "greeting": "Hello, I would like to place a new order. Order number: {number}",

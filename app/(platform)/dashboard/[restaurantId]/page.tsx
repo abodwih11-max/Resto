@@ -70,6 +70,19 @@ export default async function OverviewPage({ params }: Props) {
           </ol>
         </Card>
         <div className="space-y-6">
+          {data.can.orders ? (
+            <Card>
+              <CardHeader title={t('overview.orders')} />
+              <CardBody className="space-y-3">
+                <p className={cn('text-sm', data.new_orders > 0 ? 'font-semibold text-amber-800' : 'text-stone-600')} data-testid="overview-new-orders">
+                  {data.new_orders > 0 ? t('overview.newOrders', { count: data.new_orders }) : t('overview.noNewOrders')}
+                </p>
+                <Link href={ownerPath(restaurantId, 'orders')} className="inline-block text-sm font-medium text-brand-700 hover:underline">
+                  {t('overview.openOrders')}
+                </Link>
+              </CardBody>
+            </Card>
+          ) : null}
           {main ? (
             <Card>
               <CardHeader title={t('overview.now')} />
@@ -88,6 +101,9 @@ export default async function OverviewPage({ params }: Props) {
                 {url.replace(/^https?:\/\//, '')}
               </a>
               <p className="text-xs text-stone-500">{t(`overview.mode.${data.public_mode}`)}</p>
+              <Link href={ownerPath(restaurantId, 'qr')} className="inline-block text-sm font-medium text-brand-700 hover:underline">
+                {t('overview.qr')}
+              </Link>
             </CardBody>
           </Card>
         </div>

@@ -76,3 +76,23 @@ fieldset {
 :focus-visible {
   @apply outline-2 outline-offset-2 outline-brand-600;
 }
+
+/* A page that marks part of itself .print-area prints only that part (an order's ticket, the QR
+   card): the dashboard's header, tabs and buttons stay on the screen. */
+@media print {
+  body:has(.print-area) * {
+    visibility: hidden;
+  }
+  body:has(.print-area) .print-area,
+  body:has(.print-area) .print-area * {
+    visibility: visible;
+  }
+  body:has(.print-area) .print-area {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+  }
+  body:has(.print-area) {
+    background: white;
+  }
+}

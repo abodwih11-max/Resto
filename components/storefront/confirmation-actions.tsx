@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { isolateLtr } from '@/lib/i18n/format';
+import { createTracker } from '@/lib/storefront/events';
 import { loadOrderMessage, type PlacedMessage } from '@/lib/storefront/memory';
 
 /**
@@ -10,12 +11,14 @@ import { loadOrderMessage, type PlacedMessage } from '@/lib/storefront/memory';
  * it. The tab that placed the order kept the full message (with phone and address); opened
  * elsewhere, the page shows the message without them, built from the order itself.
  */
-export function ConfirmationActions({ token, fallback, restaurantPhone, demo }: {
+export function ConfirmationActions({ token, fallback, restaurantPhone, demo, stats }: {
   token: string;
   fallback: PlacedMessage;
   /** the branch's number, written so it reads the same in every language */
   restaurantPhone: string;
   demo: boolean;
+  /** for the restaurant's statistics: opening WhatsApp counts */
+  stats: { restaurantId: string; branchId: string };
 }) {
   const t = useTranslations('storefront.confirmation');
   const [message, setMessage] = useState<PlacedMessage>(fallback);
@@ -57,6 +60,11 @@ export function ConfirmationActions({ token, fallback, restaurantPhone, demo }: 
           rel="noopener noreferrer"
           className="sf-button flex h-14 w-full items-center justify-center gap-2 bg-[#25D366] px-4 text-base font-bold text-black shadow-sm"
           data-testid="open-whatsapp"
+          onClick={() => {
+            const tracker = createTracker(stats);
+            tracker.track({ event: 'whatsapp_open' });
+            tracker.flush();
+          }}
         >
           <WhatsappIcon />
           {t('send')}

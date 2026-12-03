@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
-export type SectionTab = { href: string; label: string; exact?: boolean };
+export type SectionTab = { href: string; label: string; exact?: boolean; /** a count to notice, e.g. new orders */ badge?: string };
 
 /** The restaurant's sections. Scrolls sideways on phones instead of widening the page. */
 export function SectionTabs({ items, label }: { items: SectionTab[]; label: string }) {
@@ -25,6 +25,11 @@ export function SectionTabs({ items, label }: { items: SectionTab[]; label: stri
                 )}
               >
                 {item.label}
+                {item.badge ? (
+                  <span className="ms-1.5 rounded-full bg-amber-500 px-1.5 text-xs font-semibold text-white" data-testid="tab-badge">
+                    {item.badge}
+                  </span>
+                ) : null}
               </Link>
             </li>
           );
