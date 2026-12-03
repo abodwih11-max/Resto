@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { PageHeader } from '@/components/ui/display';
+import type { Locale } from '@/lib/i18n/config';
+import { currencySymbol } from '@/lib/i18n/format';
 import { branchParam, ownerPath } from '@/lib/owner/ids';
 import { loadBranch, loadDashboard } from '@/lib/owner/load';
 import { priceText } from '@/lib/validation/localized';
@@ -31,7 +33,7 @@ export default async function EditZonePage({ params, searchParams }: Props) {
         zoneId={zone.id}
         locales={data.restaurant.enabled_locales}
         defaultLocale={data.restaurant.default_locale}
-        currency={data.restaurant.currency}
+        currency={currencySymbol(data.restaurant.currency, (await getLocale()) as Locale)}
         defaults={{
           name: zone.name,
           fee: priceText(Number(zone.fee)),

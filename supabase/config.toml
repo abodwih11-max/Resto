@@ -34,7 +34,19 @@ enabled = false
 enabled = true
 port = 54324
 
+# Photos, logos and covers. The "media" bucket and its policies come from the migrations, so the
+# hosted project and this local stack are set up the same way.
 [storage]
+enabled = true
+file_size_limit = "5MiB"
+
+[storage.s3_protocol]
+enabled = false
+
+[storage.analytics]
+enabled = false
+
+[storage.vector]
 enabled = false
 
 [edge_runtime]

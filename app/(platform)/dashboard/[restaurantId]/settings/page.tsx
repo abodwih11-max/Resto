@@ -6,6 +6,7 @@ import { PageNotice } from '@/components/owner/page-notice';
 import { PageHeader } from '@/components/ui/display';
 import { restaurantUrl } from '@/lib/env';
 import type { Locale } from '@/lib/i18n/config';
+import { currencySymbol } from '@/lib/i18n/format';
 import { branchParam } from '@/lib/owner/ids';
 import { loadBranch, loadDashboard } from '@/lib/owner/load';
 import { priceText } from '@/lib/validation/localized';
@@ -59,7 +60,7 @@ export default async function SettingsPage({ params, searchParams }: Props) {
             branchId={settings.branch.id}
             locales={restaurant.enabled_locales}
             defaultLocale={restaurant.default_locale}
-            currency={restaurant.currency}
+            currency={currencySymbol(restaurant.currency, locale)}
             defaults={{
               whatsapp_e164: settings.branch.whatsapp_e164,
               address: settings.branch.address,

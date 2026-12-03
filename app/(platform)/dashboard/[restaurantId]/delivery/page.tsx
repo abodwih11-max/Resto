@@ -84,7 +84,12 @@ export default async function DeliveryPage({ params, searchParams }: Props) {
                     <form action={setZoneActiveAction.bind(null, restaurantId, branch.id, zone.id, !zone.is_active)}>
                       <InlineButton>{zone.is_active ? t('delivery.pause') : t('delivery.activate')}</InlineButton>
                     </form>
-                    <LinkButton href={ownerPath(restaurantId, `delivery/zones/${zone.id}`, { branch: branch.id })} variant="outline" size="sm">
+                    <LinkButton
+                      href={ownerPath(restaurantId, `delivery/zones/${zone.id}`, { branch: branch.id })}
+                      variant="outline"
+                      size="sm"
+                      aria-label={t('delivery.editZone', { name: pickLocalized(zone.name, locale, fallback) })}
+                    >
                       {t('common.edit')}
                     </LinkButton>
                   </div>

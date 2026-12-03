@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { PageHeader } from '@/components/ui/display';
+import type { Locale } from '@/lib/i18n/config';
+import { currencySymbol } from '@/lib/i18n/format';
 import { loadDashboard, loadMenu } from '@/lib/owner/load';
 import { ownerPath } from '@/lib/owner/ids';
 import { priceText } from '@/lib/validation/localized';
@@ -29,7 +31,7 @@ export default async function EditAddonGroupPage({ params }: Props) {
         restaurantId={restaurantId}
         locales={data.restaurant.enabled_locales}
         defaultLocale={data.restaurant.default_locale}
-        currency={data.restaurant.currency}
+        currency={currencySymbol(data.restaurant.currency, (await getLocale()) as Locale)}
         cancelHref={ownerPath(restaurantId, 'addons')}
         initial={{
           id: group.id,

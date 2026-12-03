@@ -95,7 +95,12 @@ export default async function MenuPage({ params, searchParams }: Props) {
                           <span aria-hidden="true">↓</span>
                         </InlineButton>
                       </form>
-                      <LinkButton href={ownerPath(restaurantId, `menu/categories/${category.id}`)} variant="outline" size="sm">
+                      <LinkButton
+                        href={ownerPath(restaurantId, `menu/categories/${category.id}`)}
+                        variant="outline"
+                        size="sm"
+                        aria-label={t('menu.editCategory', { name: name(category.name) })}
+                      >
                         {t('common.edit')}
                       </LinkButton>
                     </>
@@ -158,7 +163,12 @@ export default async function MenuPage({ params, searchParams }: Props) {
                                 <span aria-hidden="true">↓</span>
                               </InlineButton>
                             </form>
-                            <LinkButton href={ownerPath(restaurantId, `menu/products/${product.id}`)} variant="outline" size="sm">
+                            <LinkButton
+                              href={ownerPath(restaurantId, `menu/products/${product.id}`)}
+                              variant="outline"
+                              size="sm"
+                              aria-label={t('menu.editProduct', { name: name(product.name) })}
+                            >
                               {t('common.edit')}
                             </LinkButton>
                           </div>

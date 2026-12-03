@@ -26,7 +26,7 @@ export type ProductFormOptions = {
 let counter = 0;
 const newKey = () => `v${Date.now().toString(36)}${(counter++).toString(36)}`;
 
-export function emptyVariant(): Variant {
+function emptyVariant(): Variant {
   return { key: newKey(), name: {}, price: '', is_default: false };
 }
 

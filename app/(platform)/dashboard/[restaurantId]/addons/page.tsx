@@ -79,7 +79,12 @@ export default async function AddonsPage({ params, searchParams }: Props) {
                           <span aria-hidden="true">↓</span>
                         </InlineButton>
                       </form>
-                      <LinkButton href={ownerPath(restaurantId, `addons/${group.id}`)} variant="outline" size="sm">
+                      <LinkButton
+                        href={ownerPath(restaurantId, `addons/${group.id}`)}
+                        variant="outline"
+                        size="sm"
+                        aria-label={t('addons.editGroup', { name: pickLocalized(group.name, locale, fallback) })}
+                      >
                         {t('common.edit')}
                       </LinkButton>
                     </div>

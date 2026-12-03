@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { PageHeader } from '@/components/ui/display';
+import type { Locale } from '@/lib/i18n/config';
+import { currencySymbol } from '@/lib/i18n/format';
 import { loadDashboard } from '@/lib/owner/load';
 import { ownerPath } from '@/lib/owner/ids';
-import { AddonGroupForm, emptyOption } from '../addon-group-form';
+import { AddonGroupForm } from '../addon-group-form';
 
 type Props = { params: Promise<{ restaurantId: string }> };
 
@@ -25,9 +27,9 @@ export default async function NewAddonGroupPage({ params }: Props) {
         restaurantId={restaurantId}
         locales={data.restaurant.enabled_locales}
         defaultLocale={data.restaurant.default_locale}
-        currency={data.restaurant.currency}
+        currency={currencySymbol(data.restaurant.currency, (await getLocale()) as Locale)}
         cancelHref={ownerPath(restaurantId, 'addons')}
-        initial={{ name: {}, required: false, min_select: '1', max_select: '', addons: [emptyOption(), emptyOption()] }}
+        initial={{ name: {}, required: false, min_select: '1', max_select: '', addons: [] }}
       />
     </>
   );

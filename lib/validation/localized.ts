@@ -40,7 +40,8 @@ export function toLocalizedInput(text: LocalizedText | null | undefined): Record
 const MAX_PRICE = 99999.99;
 
 function normalizeNumberText(value: string): string {
-  let text = latinDigits(value).replace(/[\s\u00a0\u20aa]/g, '').replace(/\u066c/g, '');
+  // spaces anywhere, a shekel sign only before or after the number, Arabic thousands separators
+  let text = latinDigits(value).replace(/[\s\u00a0]/g, '').replace(/^\u20aa|\u20aa$/g, '').replace(/\u066c/g, '');
   // "1,200" is a thousands separator; "25,5" is a decimal comma
   text = /^\d{1,2},\d{3}$/.test(text) ? text.replace(',', '') : text.replace(/[,\u066b]/g, '.');
   return text;

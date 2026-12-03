@@ -59,3 +59,11 @@ export function formatMoney(amount: number | string | null | undefined, currency
 export function formatNumber(value: number | string, locale: Locale, maximumFractionDigits = 2): string {
   return new Intl.NumberFormat(FORMAT_LOCALE[locale], { maximumFractionDigits }).format(Number(value));
 }
+
+/** The currency's sign as written on prices ("₪" for ILS), for form labels. */
+export function currencySymbol(currency: string, locale: Locale): string {
+  const part = new Intl.NumberFormat(FORMAT_LOCALE[locale], { style: 'currency', currency, currencyDisplay: 'narrowSymbol' })
+    .formatToParts(0)
+    .find((p) => p.type === 'currency');
+  return part?.value ?? currency;
+}

@@ -396,7 +396,7 @@
       "hours": "ساعات العمل",
       "delivery": "التوصيل",
       "settings": "الإعدادات",
-      "allRestaurants": "← كل مطاعمي",
+      "allRestaurants": "→ كل مطاعمي",
       "openPage": "افتح صفحتك"
     },
     "branchPicker": "اختر الفرع",
@@ -464,13 +464,15 @@
       "noProducts": "لا منتجات في هذا القسم بعد.",
       "fromPrice": "من {price}",
       "sizeCount": "{count, plural, one {حجم واحد} two {حجمان} few {# أحجام} many {# حجماً} other {# حجم}}",
-      "markSoldOut": "نفد",
-      "markAvailable": "متوفر",
+      "markSoldOut": "علّمه نفد",
+      "markAvailable": "أعده متوفراً",
       "hide": "إخفاء",
       "show": "إظهار",
       "moveProductUp": "انقل المنتج للأعلى",
       "moveProductDown": "انقل المنتج للأسفل",
-      "newProduct": "+ منتج جديد في هذا القسم"
+      "newProduct": "+ منتج جديد في هذا القسم",
+      "editCategory": "تعديل القسم {name}",
+      "editProduct": "تعديل {name}"
     },
     "category": {
       "newTitle": "قسم جديد",
@@ -562,7 +564,8 @@
       "optionCount": "{count, plural, one {خيار واحد} two {خياران} few {# خيارات} many {# خياراً} other {# خيار}}",
       "moveUp": "انقل المجموعة للأعلى",
       "moveDown": "انقل المجموعة للأسفل",
-      "free": "مجاناً"
+      "free": "مجاناً",
+      "editGroup": "تعديل المجموعة {name}"
     },
     "group": {
       "newTitle": "مجموعة إضافات جديدة",
@@ -710,7 +713,8 @@
       "zoneMin": "حد أدنى {min}",
       "branchMin": "حد الفرع الأدنى",
       "pause": "أوقف",
-      "activate": "فعّل"
+      "activate": "فعّل",
+      "editZone": "تعديل المنطقة {name}"
     },
     "zone": {
       "newTitle": "منطقة توصيل جديدة",

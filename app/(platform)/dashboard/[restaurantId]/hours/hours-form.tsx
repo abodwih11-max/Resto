@@ -82,7 +82,7 @@ export function HoursForm({ restaurantId, branchId, initial }: { restaurantId: s
                           <Input
                             type="time"
                             name={`day-${day}-shift-${index}-opens`}
-                            className="w-28"
+                            className="w-32"
                             dir="ltr"
                             value={shift.opens}
                             onChange={(e) => setShift(day, index, { opens: e.target.value })}
@@ -93,7 +93,7 @@ export function HoursForm({ restaurantId, branchId, initial }: { restaurantId: s
                           <Input
                             type="time"
                             name={`day-${day}-shift-${index}-closes`}
-                            className="w-28"
+                            className="w-32"
                             dir="ltr"
                             value={shift.closes}
                             onChange={(e) => setShift(day, index, { closes: e.target.value })}

@@ -16,7 +16,7 @@ type Option = AddonGroupFormValues['addons'][number] & { key: string };
 type Values = Omit<AddonGroupFormValues, 'addons'> & { addons: Option[] };
 
 let counter = 0;
-export function emptyOption(): Option {
+function emptyOption(): Option {
   return { key: `o${Date.now().toString(36)}${(counter++).toString(36)}`, name: {}, price: '', is_available: true };
 }
 
@@ -37,7 +37,10 @@ export function AddonGroupForm({
   cancelHref: string;
 }) {
   const t = useTranslations();
-  const [values, setValues] = useState<Values>(initial);
+  // a new group starts with two empty options (created here: keys are browser-side)
+  const [values, setValues] = useState<Values>(() =>
+    initial.addons.length > 0 ? initial : { ...initial, addons: [emptyOption(), emptyOption()] },
+  );
   const [state, setState] = useState<FormState>({});
   const [pending, startTransition] = useTransition();
   const [deleteState, deleteAction] = useActionState<FormState>(deleteAddonGroupAction.bind(null, restaurantId, initial.id ?? ''), {});

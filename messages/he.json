@@ -396,7 +396,7 @@
       "hours": "שעות פעילות",
       "delivery": "משלוחים",
       "settings": "הגדרות",
-      "allRestaurants": "← כל המסעדות שלי",
+      "allRestaurants": "→ כל המסעדות שלי",
       "openPage": "פתח את הדף שלך"
     },
     "branchPicker": "בחר סניף",
@@ -464,13 +464,15 @@
       "noProducts": "אין עדיין מוצרים בקטגוריה הזו.",
       "fromPrice": "החל מ־{price}",
       "sizeCount": "{count, plural, one {גודל אחד} two {שני גדלים} other {# גדלים}}",
-      "markSoldOut": "אזל",
-      "markAvailable": "זמין",
+      "markSoldOut": "סמן כאזל",
+      "markAvailable": "החזר למלאי",
       "hide": "הסתר",
       "show": "הצג",
       "moveProductUp": "הזז את המוצר למעלה",
       "moveProductDown": "הזז את המוצר למטה",
-      "newProduct": "+ מוצר חדש בקטגוריה הזו"
+      "newProduct": "+ מוצר חדש בקטגוריה הזו",
+      "editCategory": "עריכת הקטגוריה {name}",
+      "editProduct": "עריכת {name}"
     },
     "category": {
       "newTitle": "קטגוריה חדשה",
@@ -562,7 +564,8 @@
       "optionCount": "{count, plural, one {אפשרות אחת} two {שתי אפשרויות} other {# אפשרויות}}",
       "moveUp": "הזז את הקבוצה למעלה",
       "moveDown": "הזז את הקבוצה למטה",
-      "free": "חינם"
+      "free": "חינם",
+      "editGroup": "עריכת הקבוצה {name}"
     },
     "group": {
       "newTitle": "קבוצת תוספות חדשה",
@@ -710,7 +713,8 @@
       "zoneMin": "מינימום {min}",
       "branchMin": "מינימום הסניף",
       "pause": "השבת",
-      "activate": "הפעל"
+      "activate": "הפעל",
+      "editZone": "עריכת האזור {name}"
     },
     "zone": {
       "newTitle": "אזור משלוח חדש",

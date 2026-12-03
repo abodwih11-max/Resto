@@ -3,6 +3,7 @@ import 'server-only';
 import { getTranslations } from 'next-intl/server';
 import type { DashboardRestaurant, MenuEditor } from '@/lib/db/types';
 import { pickLocalized, type Locale } from '@/lib/i18n/config';
+import { currencySymbol } from '@/lib/i18n/format';
 import { addonRule } from '@/lib/owner/addon-rule';
 import type { ProductFormOptions } from './product-form';
 
@@ -20,7 +21,7 @@ export async function productFormOptions(data: DashboardRestaurant, menu: MenuEd
         summary: `${t(`rule.${rule.key}`, rule)} · ${t('optionCount', { count: g.addons.length })}`,
       };
     }),
-    currency: data.restaurant.currency,
+    currency: currencySymbol(data.restaurant.currency, locale),
     locales: data.restaurant.enabled_locales,
     defaultLocale: fallback,
   };

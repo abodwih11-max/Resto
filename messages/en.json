@@ -464,13 +464,15 @@
       "noProducts": "No products in this section yet.",
       "fromPrice": "From {price}",
       "sizeCount": "{count, plural, one {# size} other {# sizes}}",
-      "markSoldOut": "Sold out",
-      "markAvailable": "Available",
+      "markSoldOut": "Mark sold out",
+      "markAvailable": "Back in stock",
       "hide": "Hide",
       "show": "Show",
       "moveProductUp": "Move product up",
       "moveProductDown": "Move product down",
-      "newProduct": "+ New product in this section"
+      "newProduct": "+ New product in this section",
+      "editCategory": "Edit section {name}",
+      "editProduct": "Edit {name}"
     },
     "category": {
       "newTitle": "New section",
@@ -562,7 +564,8 @@
       "optionCount": "{count, plural, one {# option} other {# options}}",
       "moveUp": "Move group up",
       "moveDown": "Move group down",
-      "free": "free"
+      "free": "free",
+      "editGroup": "Edit group {name}"
     },
     "group": {
       "newTitle": "New add-on group",
@@ -710,7 +713,8 @@
       "zoneMin": "Minimum {min}",
       "branchMin": "Branch minimum",
       "pause": "Pause",
-      "activate": "Activate"
+      "activate": "Activate",
+      "editZone": "Edit area {name}"
     },
     "zone": {
       "newTitle": "New delivery area",

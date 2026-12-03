@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { PageHeader } from '@/components/ui/display';
+import type { Locale } from '@/lib/i18n/config';
+import { currencySymbol } from '@/lib/i18n/format';
 import { branchParam, ownerPath } from '@/lib/owner/ids';
 import { loadBranch, loadDashboard } from '@/lib/owner/load';
 import { ZoneForm } from '../zone-form';
@@ -29,7 +31,7 @@ export default async function NewZonePage({ params, searchParams }: Props) {
         zoneId={null}
         locales={data.restaurant.enabled_locales}
         defaultLocale={data.restaurant.default_locale}
-        currency={data.restaurant.currency}
+        currency={currencySymbol(data.restaurant.currency, (await getLocale()) as Locale)}
         defaults={{ name: {}, fee: '', min_order: '', is_active: true }}
         cancelHref={ownerPath(restaurantId, 'delivery', { branch: settings.branch.id })}
       />
