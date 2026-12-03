@@ -1,4 +1,5 @@
-import { expect, type Page } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
+import { expect, type APIRequestContext, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import sharp from 'sharp';
 import { generate } from 'otplib';
@@ -365,7 +366,8 @@ export async function asOwner<T>(restaurant: OwnedRestaurant, fn: string, args: 
   try {
     return await call<T>(fn, args);
   } finally {
-    await client.auth.signOut();
+    // only this session: the owner may be signed in in the test's browser at the same time
+    await client.auth.signOut({ scope: 'local' });
   }
 }
 
@@ -436,4 +438,50 @@ export async function addPhotosViaApi(restaurant: OwnedRestaurant, menu: Custome
   await call('menu_add_product_image', { p_restaurant: restaurant.id, p_product: menu.products.burger, p_path: photo });
   await client.auth.signOut();
   return { cover, logo, photo };
+}
+
+/** A new visitor address for each order: place_order allows 10 orders per address in 10 minutes. */
+export function visitorAddress(): string {
+  const part = () => Math.floor(Math.random() * 250) + 1;
+  return `10.${part()}.${part()}.${part()}`;
+}
+
+/** A Palestinian mobile number nobody else uses (3 open orders per phone are allowed). */
+export function newPhone() {
+  const rest = String(Math.floor(Math.random() * 1e8)).padStart(8, '0');
+  return { local: `05${rest}`, e164: `+9705${rest}` };
+}
+
+export type PlacedOrder = { order_no: number; token: string };
+
+/**
+ * An order through POST /api/v1/orders, as the restaurant page sends it (from a new address).
+ * Default: 3 x fries for pickup (37.50, above the branch minimum of 30).
+ */
+export async function placeOrderViaApi(
+  request: APIRequestContext,
+  restaurant: OwnedRestaurant,
+  menu: CustomerMenu,
+  order: { phone: string; name?: string; type?: 'pickup' | 'delivery'; quantity?: number; expectStatus?: number },
+): Promise<PlacedOrder & { error?: string }> {
+  const delivery = order.type === 'delivery';
+  const response = await request.post('/api/v1/orders', {
+    headers: { 'content-type': 'application/json', 'x-forwarded-for': visitorAddress() },
+    data: {
+      client_request_id: randomUUID(),
+      restaurant_slug: restaurant.slug,
+      branch_id: menu.branchId,
+      locale: 'ar',
+      type: delivery ? 'delivery' : 'pickup',
+      zone_id: delivery ? menu.zones.ramallah : null,
+      customer_name: order.name ?? 'زبون التجربة',
+      customer_phone: order.phone,
+      address: delivery ? 'رام الله، شارع الإرسال، عمارة 5' : null,
+      notes: null,
+      items: [{ product_id: menu.products.fries, variant_id: null, quantity: order.quantity ?? 3, addon_ids: [], note: null }],
+    },
+  });
+  const body = (await response.json()) as { ok: boolean; error?: string; order?: { order_no: number; token: string } };
+  expect(response.status(), JSON.stringify(body)).toBe(order.expectStatus ?? 201);
+  return body.order ? { order_no: Number(body.order.order_no), token: body.order.token } : { order_no: 0, token: '', error: body.error };
 }

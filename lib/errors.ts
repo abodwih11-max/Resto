@@ -71,6 +71,9 @@ export const ERROR_KEYS = [
   'INVALID_PERIOD',
   'PERIOD_IN_PAST',
   'PAUSE_TOO_LONG',
+  // the orders board (RO002 / RO003 from set_order_status)
+  'ORDER_TRANSITION_NOT_ALLOWED',
+  'STALE_STATUS',
 ] as const;
 
 export type ErrorKey = (typeof ERROR_KEYS)[number];
@@ -127,6 +130,9 @@ export function fromDbError(error: DbError | null | undefined): AppError {
     return Object.keys(fields).length > 0 ? { key: toErrorKey(message), fields } : { key: toErrorKey(message) };
   }
   if (code === 'RS001') return { key: 'INVALID_TRANSITION' };
+  // another person moved the order first (RO003), or the step does not follow its status (RO002)
+  if (code === 'RO003') return { key: 'STALE_STATUS' };
+  if (code === 'RO002') return { key: 'ORDER_TRANSITION_NOT_ALLOWED' };
   if (code === '42501') return { key: 'FORBIDDEN' };
   if (code === '23505') {
     for (const [constraint, mapped] of Object.entries(UNIQUE_CONSTRAINTS)) {

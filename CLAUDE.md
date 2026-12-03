@@ -28,7 +28,8 @@ Source of truth: `docs/PLAN.md` (product plan), `docs/database.md` (data and sec
 6. Every `security definer` function sets `search_path = ''`, checks permissions itself, and has
    explicit EXECUTE grants (functions start revoked from PUBLIC).
 7. The service-role key is server-only and used only for: `place_order` (after the server's bot
-   and rate checks in `POST /api/v1/orders`), rate limits (`consume_rate_limit`), cron jobs,
+   and rate checks in `POST /api/v1/orders`), visitor statistics (`record_storefront_events`, after
+   `POST /api/v1/events` hashed the visit and the address), rate limits (`consume_rate_limit`), cron jobs,
    webhooks, login support (`resolve_login_email`), auth user management (Auth admin API, after
    `admin_authorize_account_action` approved it with the admin's own session), the AI worker.
    It lives in `lib/db/server.ts` (`createServiceSupabase`) and nowhere else. Restaurant pages
@@ -114,25 +115,30 @@ the fake, and rely on the CI e2e job (real Supabase) as the final word.
 app/(platform)/      platform pages, own root layout (language from cookie/profile):
                      login, forgot-password, reset-password, mfa, auth/confirm, admin/*, dashboard/*
 app/(platform)/dashboard/[restaurantId]/
-                     one restaurant's dashboard: overview, menu, addons, branding, hours,
-                     delivery, settings (+ Server Actions next to the pages)
+                     one restaurant's dashboard: overview, orders (board, order page, blocked
+                     numbers, orders/version polled by the board), menu, addons, branding, hours,
+                     delivery, stats, qr (+ qr/png), settings (+ Server Actions next to the pages)
 app/(storefront)/r/[locale]/[slug]/
                      restaurant pages, own root layout (language and branding from the address):
                      [[...path]] menu / section / product (cached), order/[token] confirmation
                      (dynamic), share.jpg, app-icon.png, sitemap.xml
 app/api/v1/orders    POST: places an order (bot and rate checks, then place_order); the phone app
-                     will use it too
+                     will use it too. GET orders/<token>: the order's status (confirmation page)
+app/api/v1/events    POST: visitor events of restaurant pages (sendBeacon), for statistics
 app/robots.ts        search engines: restaurant pages yes, platform pages no
 proxy.ts             session refresh + sign-in redirect for /admin and /dashboard only (restaurant
                      pages never run it)
 lib/auth/            session context and guards, post-login routing
 lib/services/        business operations (restaurants, accounts, auth, rate limits, menu, branding,
-                     branch, images, storefront loader, orders, share images)
+                     branch, images, storefront loader, orders, share images, order board,
+                     statistics, visitor events)
 lib/storefront/      restaurant page logic, safe in the browser: addresses, view model, cart,
-                     opening hours and status, theme, SEO and sitemap, browser memory
-lib/orders/          checkout rules, the order request (Zod), the WhatsApp message and link
+                     opening hours and status, theme, SEO and sitemap, browser memory, visit events
+lib/orders/          checkout rules, the order request (Zod), the WhatsApp message and link, the
+                     orders board's rules (next steps, cancel reasons)
+lib/stats/           the statistics period (presets, days in the restaurant's time zone)
 lib/integrations/    adapters to external providers (Supabase Auth admin API, media storage)
-lib/owner/           dashboard page loaders (cached per request), addresses, form state
+lib/owner/           dashboard page loaders (cached per request), addresses, form state, QR codes
 lib/media.ts         bucket name, public file addresses (safe in the browser)
 lib/validation/      input rules shared by forms and services (Zod + small helpers)
 lib/i18n/            languages, direction, regional formatting

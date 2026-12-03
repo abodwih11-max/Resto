@@ -14,6 +14,7 @@ import { findProduct, productIndex, type BranchView, type CategoryView, type Men
 import { cn } from '@/lib/utils';
 import { CheckoutSheet } from './checkout-sheet';
 import { useCart, useNow } from './hooks';
+import { useVisitTracker } from './use-visit-tracker';
 import { Photo } from './photo';
 import { ProductCard } from './product-card';
 import { ProductSheet } from './product-sheet';
@@ -49,6 +50,12 @@ export function Storefront({ view, template, renderedAt, initialSection }: Props
   const openProduct = target?.kind === 'product' ? findProduct(view, target.product) : null;
   const pushed = useRef(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const tracker = useVisitTracker(view.restaurant.id, branch?.id ?? null, locale);
+  const openProductId = openProduct?.id ?? null;
+
+  useEffect(() => {
+    if (openProductId) tracker.track({ event: 'product_view', product_id: openProductId });
+  }, [openProductId, tracker]);
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -77,6 +84,7 @@ export function Storefront({ view, template, renderedAt, initialSection }: Props
 
   function addToCart(line: CartLine, product: ProductView) {
     cart.add(line);
+    tracker.track({ event: 'add_to_cart', product_id: product.id });
     setToast(t('product.added', { name: product.name }));
   }
 
@@ -125,7 +133,10 @@ export function Storefront({ view, template, renderedAt, initialSection }: Props
         <div className="fixed inset-x-0 bottom-0 z-30 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <button
             type="button"
-            onClick={() => setCheckoutOpen(true)}
+            onClick={() => {
+              setCheckoutOpen(true);
+              tracker.track({ event: 'checkout_start' });
+            }}
             className="sf-button mx-auto flex h-14 w-full max-w-3xl items-center justify-between gap-3 bg-sf-primary px-5 font-bold text-sf-on-primary shadow-lg"
             data-testid="cart-bar"
           >

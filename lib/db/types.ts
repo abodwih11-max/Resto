@@ -245,12 +245,27 @@ export type DashboardRestaurant = {
     default_locale: Locale;
     enabled_locales: Locale[];
     currency: string;
+    /** the main branch's time zone (null before it has one) */
+    timezone: string | null;
     /** search-engine texts; empty objects mean "use the automatic ones" */
     seo: { title: LocalizedText; description: LocalizedText };
   };
   public_mode: PublicMode;
   role: Role | null;
-  can: { menu_read: boolean; menu_write: boolean; branding_write: boolean; restaurant_update: boolean };
+  can: {
+    menu_read: boolean;
+    menu_write: boolean;
+    branding_write: boolean;
+    restaurant_update: boolean;
+    /** orders.read on at least one branch */
+    orders: boolean;
+    /** customers.block (restaurant-wide) */
+    block: boolean;
+    /** 'full' with analytics.read, 'products' with analytics.products only */
+    stats: StatsScope | null;
+  };
+  /** orders nobody has looked at yet, in the branches this user sees */
+  new_orders: number;
   branding: Branding | null;
   branches: DashboardBranch[];
   stats: {
@@ -446,4 +461,160 @@ export type OrderReceipt = {
   zone: { id: string; name: LocalizedText } | null;
   customer: { name: string; phone?: string; address?: string | null; notes?: string | null };
   lines: OrderReceiptLine[];
+  /** confirmation page only: why it was cancelled, when the reason is one of the listed ones */
+  cancel_reason?: string | null;
+};
+
+// ---------------------------------------------------------------------------------------------
+// The orders board (orders_board, order_get) and statistics (dashboard_stats), milestone 6
+// ---------------------------------------------------------------------------------------------
+
+export type CancelledBy = 'customer' | 'staff' | 'system';
+
+export type BoardOrderLine = {
+  line_no: number;
+  quantity: number;
+  product_name: LocalizedText;
+  variant_name: LocalizedText | null;
+  /** names of the chosen options, in the order the customer saw them */
+  options: LocalizedText[];
+  note: string | null;
+  line_total: number;
+};
+
+export type BoardOrder = {
+  id: string;
+  order_no: number;
+  branch_id: string;
+  status: OrderStatus;
+  type: OrderType;
+  is_demo: boolean;
+  locale: Locale;
+  /** null once the order was anonymized (data retention) */
+  customer_name: string | null;
+  customer_phone: string | null;
+  zone_name: LocalizedText | null;
+  address: string | null;
+  notes: string | null;
+  subtotal: number;
+  delivery_fee: number;
+  total: number;
+  payment_method: PaymentMethod;
+  placed_at: string;
+  status_changed_at: string;
+  /** when a 'new' order is cancelled if nobody confirms it */
+  auto_cancel_at: string | null;
+  cancel_reason: string | null;
+  cancelled_by: CancelledBy | null;
+  lines: BoardOrderLine[];
+};
+
+export type BoardBranch = {
+  id: string;
+  name: LocalizedText;
+  is_main: boolean;
+  timezone: string;
+  orders_paused_until: string | null;
+  auto_cancel_new_minutes: number;
+  can_update_status: boolean;
+  can_pause: boolean;
+  can_settings: boolean;
+};
+
+export type BoardView = 'active' | 'done';
+
+export type OrdersBoard = {
+  view: BoardView;
+  currency: string;
+  branches: BoardBranch[];
+  can_block: boolean;
+  counts: Record<'new' | 'pending_confirmation' | 'accepted' | 'preparing' | 'ready' | 'active', number>;
+  /** numbers of the 'new' orders, in every view (the open board rings when one appears) */
+  new_numbers: number[];
+  /** fingerprint the open board compares with orders_board_version */
+  version: string;
+  orders: BoardOrder[];
+  has_more: boolean;
+  now: string;
+};
+
+export type OrderHistoryEntry = {
+  from: OrderStatus | null;
+  to: OrderStatus;
+  at: string;
+  reason: string | null;
+  /** member = a person of this restaurant (with actor_name); platform = the platform's team */
+  actor: 'customer' | 'system' | 'member' | 'platform';
+  actor_name: string | null;
+};
+
+export type OrderDetails = OrderReceipt & {
+  restaurant_id: string;
+  status_changed_at: string;
+  accepted_at: string | null;
+  ready_at: string | null;
+  completed_at: string | null;
+  cancelled_at: string | null;
+  cancel_reason: string | null;
+  cancelled_by: CancelledBy | null;
+  anonymized: boolean;
+  timezone: string;
+  auto_cancel_at: string | null;
+  /** the steps the order can take now */
+  next: OrderStatus[];
+  can: { update_status: boolean; block: boolean };
+  blocked: boolean;
+  customer_orders: { total: number; completed: number; cancelled: number; first_at: string | null } | null;
+  history: OrderHistoryEntry[];
+};
+
+export type BlockedCustomer = {
+  phone: string;
+  reason: string | null;
+  created_at: string;
+  created_by: string | null;
+};
+
+export type StatsScope = 'full' | 'products';
+
+export type StatsProduct = {
+  product_id: string | null;
+  name: LocalizedText;
+  quantity: number;
+  orders: number;
+  /** absent in the 'products' scope (no money) */
+  sales?: number;
+};
+
+export type DashboardStats = {
+  scope: StatsScope;
+  from: string;
+  to: string;
+  timezone: string;
+  currency: string;
+  top_products: StatsProduct[];
+  /** the rest is present in the 'full' scope only */
+  orders?: {
+    placed: number;
+    confirmed: number;
+    completed: number;
+    cancelled: number;
+    auto_cancelled: number;
+    open: number;
+    delivery: number;
+    pickup: number;
+    sales: number;
+    average: number | null;
+    by_status: Partial<Record<OrderStatus, number>>;
+  };
+  visits?: {
+    visitors: number;
+    menu_views: number;
+    product_views: number;
+    add_to_cart: number;
+    checkout_visitors: number;
+    whatsapp_opens: number;
+  };
+  sources?: { source: string; visitors: number }[];
+  daily?: { day: string; visitors: number; placed: number; confirmed: number; sales: number }[];
 };

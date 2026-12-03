@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ConfirmationActions } from '@/components/storefront/confirmation-actions';
+import { LiveStatus } from '@/components/storefront/live-status';
 import { Photo } from '@/components/storefront/photo';
 import { createVisitorSupabase } from '@/lib/db/server';
 import type { OrderReceipt } from '@/lib/db/types';
 import { pickLocalized, type Locale } from '@/lib/i18n/config';
 import { formatMoney } from '@/lib/i18n/format';
+import { knownReason } from '@/lib/orders/board';
 import { buildOrderMessage, whatsappUrl } from '@/lib/orders/whatsapp';
 import { getOrderConfirmation } from '@/lib/services/orders';
 import { loadStorefront } from '@/lib/services/storefront';
@@ -67,10 +69,11 @@ export default async function OrderPage({ params }: { params: Params }) {
           fallback={{ text: message, url: receipt.is_demo ? null : whatsappUrl(receipt.branch.whatsapp_e164, message) }}
           restaurantPhone={receipt.branch.whatsapp_e164}
           demo={receipt.is_demo}
+          stats={{ restaurantId: data.restaurant.id, branchId: receipt.branch.id }}
         />
       </section>
 
-      <OrderDetails receipt={receipt} locale={locale} money={money} t={t} />
+      <OrderDetails receipt={receipt} token={token} locale={locale} money={money} t={t} />
 
       <a href={home} className="mt-8 block text-center font-semibold text-sf-accent underline-offset-4 hover:underline">
         {t('confirmation.back')}
@@ -79,8 +82,9 @@ export default async function OrderPage({ params }: { params: Params }) {
   );
 }
 
-function OrderDetails({ receipt, locale, money, t }: {
+function OrderDetails({ receipt, token, locale, money, t }: {
   receipt: OrderReceipt;
+  token: string;
   locale: Locale;
   money: (amount: number) => string;
   t: Awaited<ReturnType<typeof getTranslations<'storefront'>>>;
@@ -92,9 +96,7 @@ function OrderDetails({ receipt, locale, money, t }: {
         <h2 id="order-details" className="font-bold">
           {t('confirmation.details')}
         </h2>
-        <p className="text-sm font-medium" data-testid="order-status">
-          {t('confirmation.status', { status: t(`confirmation.statuses.${receipt.status}`) })}
-        </p>
+        <LiveStatus token={token} status={receipt.status} reason={knownReason(receipt.cancel_reason)} />
       </div>
       <ul className="space-y-3">
         {receipt.lines.map((line) => (

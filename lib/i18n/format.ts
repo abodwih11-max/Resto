@@ -67,3 +67,21 @@ export function currencySymbol(currency: string, locale: Locale): string {
     .find((p) => p.type === 'currency');
   return part?.value ?? currency;
 }
+
+function dayIn(date: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone }).format(date);
+}
+
+/** A time of day ("21:05") in the given time zone, with the date when it is not today there. */
+export function formatClock(value: string | Date, locale: Locale, timeZone = PLATFORM_TIME_ZONE, now = new Date()): string {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  const today = dayIn(date, timeZone) === dayIn(now, timeZone);
+  return new Intl.DateTimeFormat(FORMAT_LOCALE[locale], {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone,
+    ...(today ? {} : { day: 'numeric', month: 'short' }),
+  }).format(date);
+}

@@ -23,6 +23,9 @@ export default async function RestaurantLayout({ children, params }: Props) {
 
   const tabs: SectionTab[] = [
     { href: ownerPath(restaurantId), label: t('nav.overview'), exact: true },
+    ...(data.can.orders
+      ? [{ href: ownerPath(restaurantId, 'orders'), label: t('nav.orders'), badge: data.new_orders > 0 ? String(data.new_orders) : undefined }]
+      : []),
     ...(data.can.menu_read
       ? [
           { href: ownerPath(restaurantId, 'menu'), label: t('nav.menu') },
@@ -36,6 +39,7 @@ export default async function RestaurantLayout({ children, params }: Props) {
           { href: ownerPath(restaurantId, 'delivery'), label: t('nav.delivery') },
         ]
       : []),
+    ...(data.can.stats ? [{ href: ownerPath(restaurantId, 'stats'), label: t('nav.stats') }] : []),
     ...(data.can.restaurant_update || data.branches.some((b) => b.can_update)
       ? [{ href: ownerPath(restaurantId, 'settings'), label: t('nav.settings') }]
       : []),
