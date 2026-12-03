@@ -61,3 +61,11 @@ export async function currentAdmin(): Promise<SessionContext | null> {
   const ctx = await getSessionContext();
   return ctx?.is_platform_admin ? ctx : null;
 }
+
+/**
+ * For the restaurant's Server Actions: the signed-in user's context, or null (never redirects).
+ * What the user may change in a restaurant is decided by the database on every call.
+ */
+export async function currentUser(): Promise<SessionContext | null> {
+  return getSessionContext();
+}
