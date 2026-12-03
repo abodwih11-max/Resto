@@ -191,3 +191,135 @@ export type FoundUser = {
   is_platform_admin: boolean;
   restaurants: { id: string; slug: string; name: LocalizedText; role: Role }[];
 };
+
+// ---------------------------------------------------------------------------------------------
+// The restaurant's own dashboard (milestone 4)
+// ---------------------------------------------------------------------------------------------
+
+export const TEMPLATES = ['modern', 'fast_food'] as const;
+export const FONTS = ['plex', 'noto', 'system'] as const;
+export const BUTTON_STYLES = ['rounded', 'pill', 'square'] as const;
+export const CARD_STYLES = ['elevated', 'outlined', 'flat'] as const;
+export const IMAGE_SIZES = ['small', 'medium', 'large'] as const;
+export const COLOR_KEYS = ['primary', 'background', 'text'] as const;
+
+export type Template = (typeof TEMPLATES)[number];
+export type Font = (typeof FONTS)[number];
+export type ButtonStyle = (typeof BUTTON_STYLES)[number];
+export type CardStyle = (typeof CARD_STYLES)[number];
+export type ImageSize = (typeof IMAGE_SIZES)[number];
+export type ColorKey = (typeof COLOR_KEYS)[number];
+
+export type Branding = {
+  template: Template;
+  colors: Partial<Record<ColorKey, string>>;
+  font: string;
+  button_style: ButtonStyle;
+  card_style: CardStyle;
+  image_size: ImageSize;
+  logo_path: string | null;
+  cover_path: string | null;
+};
+
+export type DashboardBranch = {
+  id: string;
+  name: LocalizedText;
+  is_main: boolean;
+  open_now: boolean;
+  orders_paused_until: string | null;
+  temp_closed_until: string | null;
+  accepts_delivery: boolean;
+  can_update: boolean;
+  can_hours: boolean;
+  can_zones: boolean;
+  can_pause: boolean;
+};
+
+/** dashboard_get_restaurant: what the dashboard shows and what the caller may do. */
+export type DashboardRestaurant = {
+  restaurant: {
+    id: string;
+    slug: string;
+    name: LocalizedText;
+    description: LocalizedText;
+    default_locale: Locale;
+    enabled_locales: Locale[];
+    currency: string;
+  };
+  public_mode: PublicMode;
+  role: Role | null;
+  can: { menu_read: boolean; menu_write: boolean; branding_write: boolean; restaurant_update: boolean };
+  branding: Branding | null;
+  branches: DashboardBranch[];
+  stats: {
+    categories: number;
+    products: number;
+    products_with_images: number;
+    addon_groups: number;
+    hours_days: number;
+    active_zones: number;
+  };
+};
+
+export type MenuImage = { id: string; path: string };
+export type MenuVariant = { id: string; name: LocalizedText; price: number; is_default: boolean; is_available: boolean };
+
+export type MenuProduct = {
+  id: string;
+  slug: string;
+  kind: 'simple' | 'combo';
+  name: LocalizedText;
+  description: LocalizedText;
+  base_price: number | null;
+  is_visible: boolean;
+  is_available: boolean;
+  is_featured: boolean;
+  is_new: boolean;
+  images: MenuImage[];
+  variants: MenuVariant[];
+  addon_group_ids: string[];
+};
+
+export type MenuCategory = { id: string; slug: string; name: LocalizedText; is_visible: boolean; products: MenuProduct[] };
+
+export type MenuAddon = { id: string; name: LocalizedText; price: number; is_available: boolean };
+
+export type MenuAddonGroup = {
+  id: string;
+  name: LocalizedText;
+  min_select: number;
+  max_select: number | null;
+  addons: MenuAddon[];
+  product_count: number;
+};
+
+/** menu_get_editor: the whole menu, hidden and sold-out items included. */
+export type MenuEditor = { can_write: boolean; categories: MenuCategory[]; addon_groups: MenuAddonGroup[] };
+
+export type OpeningShift = { id: string; day: number; opens: string; closes: string };
+export type BranchClosure = { id: string; starts_at: string; ends_at: string; reason: LocalizedText };
+export type DeliveryZone = { id: string; name: LocalizedText; fee: number; min_order: number | null; is_active: boolean };
+
+/** branch_get_settings: one branch with its hours, closures and zones. */
+export type BranchSettings = {
+  branch: {
+    id: string;
+    name: LocalizedText;
+    is_main: boolean;
+    whatsapp_e164: string;
+    address: LocalizedText;
+    timezone: string;
+    prep_minutes: number;
+    min_order: number;
+    accepts_delivery: boolean;
+    accepts_pickup: boolean;
+    temp_closed_until: string | null;
+    orders_paused_until: string | null;
+    open_now: boolean;
+  };
+  can: { update: boolean; hours: boolean; zones: boolean; pause: boolean };
+  hours: OpeningShift[];
+  closures: BranchClosure[];
+  zones: DeliveryZone[];
+  branches: { id: string; name: LocalizedText; is_main: boolean }[];
+};

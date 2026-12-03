@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type Props = { searchParams: Promise<{ notice?: string }> };
 
-// The restaurant dashboard's home. Menu, branding, hours and orders arrive in milestones 4 to 6.
+// The restaurant dashboard's home: every restaurant of the user, with a way into its dashboard.
 export default async function DashboardPage({ searchParams }: Props) {
   const ctx = await requireMember('/dashboard');
   const { notice } = await searchParams;
@@ -60,9 +60,14 @@ export default async function DashboardPage({ searchParams }: Props) {
                 <p className="mt-3 text-sm text-stone-500">
                   {t(`publicMode.${membership.public_mode}Hint` as 'publicMode.liveHint' | 'publicMode.demoHint' | 'publicMode.offHint')}
                 </p>
-                <a href={url} target="_blank" rel="noreferrer" className={buttonClasses('outline', 'sm', 'mt-4')}>
-                  {t('dashboard.openPage')}
-                </a>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <LinkButton href={`/dashboard/${membership.restaurant_id}`} size="sm" data-testid="manage-restaurant">
+                    {t('dashboard.manage')}
+                  </LinkButton>
+                  <a href={url} target="_blank" rel="noreferrer" className={buttonClasses('outline', 'sm')}>
+                    {t('dashboard.openPage')}
+                  </a>
+                </div>
               </CardBody>
             </Card>
           );

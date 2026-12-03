@@ -47,6 +47,17 @@ Source of truth: `docs/PLAN.md` (product plan), `docs/database.md` (data and sec
     ESLint rejects `ml-`/`pr-`/`left-`/`text-right`. Values that are always left-to-right (links,
     emails, phone numbers, codes) get `dir="ltr"`, the `.ltr` class, or `isolateLtr()` inside a
     sentence. Every page must fit a phone screen without sideways scrolling (the e2e tests check).
+14. Photos are never stored as sent: Server Actions hand the bytes to `lib/services/images.ts`
+    (sharp: upright, resized, WebP, metadata stripped, plus a 480 px copy of product photos), which
+    stores them with the user's own session under `<restaurant_id>/products/` or
+    `<restaurant_id>/branding/` in the public `media` bucket. Storage policies
+    (`private.can_write_media`) and the database's path checks enforce the folder. Every upload
+    gets a new file name, because files are cached for a year.
+15. Restaurant dashboard writes go through the owner RPCs of `*_owner_dashboard.sql` (one call per
+    form, atomic), never through table writes, so a phone app can reuse them. Every change calls
+    `storefrontChanged()` (`lib/cache.ts`), the cache tag the restaurant page will use.
+16. Server Components must not call functions exported from a `'use client'` module (on the server
+    they are references, and the page fails at run time); put shared helpers in `lib/`.
 
 ## Commands
 
@@ -65,8 +76,9 @@ All of these must stay green. Add tests with every feature: a new table needs is
 new RPC needs permission and validation tests; a new screen or journey needs a Playwright test on
 the phone and desktop projects.
 
-`tests/support/fake-supabase.ts` imitates only the Supabase Auth endpoints and REST shapes that
-supabase-js uses; the SQL, RLS and RPCs underneath are the real ones. If the app starts using
+`tests/support/fake-supabase.ts` imitates only the Supabase Auth endpoints, REST shapes and Storage
+calls (upload, remove, public download) that supabase-js uses; the SQL, RLS, storage policies and
+RPCs underneath are the real ones. If the app starts using
 another Auth endpoint or a PostgREST feature (embedded selects, filters other than `eq`), extend
 the fake, and rely on the CI e2e job (real Supabase) as the final word.
 
@@ -78,7 +90,7 @@ the fake, and rely on the CI e2e job (real Supabase) as the final word.
 | RO002 / RO003 | invalid order transition / stale status (concurrent edit) |
 | RS001 | invalid subscription transition |
 | RB001 | billing validation (OVERPAYMENT, REASON_REQUIRED, ...) |
-| RV001 | input validation of admin/account functions (message = key such as SLUG_TAKEN, detail = json `{"field", "errors": [{"field", "key"}]}`) |
+| RV001 | input validation of admin, account and restaurant-dashboard functions (message = key such as SLUG_TAKEN, detail = json `{"field", "errors": [{"field", "key"}]}`) |
 | RA001 / RF001 / RT001 | append-only / frozen record / tenant reassignment |
 | 42501 | not allowed |
 
@@ -87,12 +99,18 @@ the fake, and rely on the CI e2e job (real Supabase) as the final word.
 ```text
 app/(platform)/      platform pages, own root layout (language from cookie/profile):
                      login, forgot-password, reset-password, mfa, auth/confirm, admin/*, dashboard/*
+app/(platform)/dashboard/[restaurantId]/
+                     one restaurant's dashboard: overview, menu, addons, branding, hours,
+                     delivery, settings (+ Server Actions next to the pages)
 app/(storefront)/    restaurant pages (milestone 5), with their own root layout so they never read
                      cookies and stay cacheable
 proxy.ts             session refresh + sign-in redirect for /admin and /dashboard only
 lib/auth/            session context and guards, post-login routing
-lib/services/        business operations (restaurants, accounts, auth, rate limits)
-lib/integrations/    adapters to external providers (Supabase Auth admin API)
+lib/services/        business operations (restaurants, accounts, auth, rate limits, menu, branding,
+                     branch, images)
+lib/integrations/    adapters to external providers (Supabase Auth admin API, media storage)
+lib/owner/           dashboard page loaders (cached per request), addresses, form state
+lib/media.ts         bucket name, public file addresses (safe in the browser)
 lib/validation/      input rules shared by forms and services (Zod + small helpers)
 lib/i18n/            languages, direction, regional formatting
 lib/db/              Supabase clients and the shapes returned by the database functions

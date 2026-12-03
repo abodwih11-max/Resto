@@ -159,3 +159,93 @@ async function fromMailpit(email: string): Promise<string | null> {
   const match = /https?:\/\/[^\s"'<>]+\/auth\/confirm\?[^\s"'<>]+/.exec(`${full.HTML} ${full.Text}`);
   return match ? match[0].replace(/&amp;/g, '&') : null;
 }
+
+export type OwnedRestaurant = NewRestaurant & { id: string };
+
+function publicClient() {
+  return createClient(env('NEXT_PUBLIC_SUPABASE_URL'), env('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+/**
+ * A restaurant and its owner, made through the same database function the admin screens use, by an
+ * admin signed in with the second factor over the API (fast set-up for the owner's journeys).
+ */
+export async function createRestaurantViaApi(): Promise<OwnedRestaurant> {
+  const admin = await createAdmin();
+  const client = publicClient();
+  const signedIn = await client.auth.signInWithPassword({ email: admin.email, password: admin.password });
+  if (signedIn.error) throw signedIn.error;
+  const enrolled = await client.auth.mfa.enroll({ factorType: 'totp', friendlyName: `e2e-${uniqueId()}` });
+  if (enrolled.error || enrolled.data.type !== 'totp') throw enrolled.error ?? new Error('no totp factor');
+  const verified = await client.auth.mfa.challengeAndVerify({
+    factorId: enrolled.data.id,
+    code: await totpCode(enrolled.data.totp.secret),
+  });
+  if (verified.error) throw verified.error;
+
+  const data = newRestaurantData();
+  const service = createClient(env('NEXT_PUBLIC_SUPABASE_URL'), env('SUPABASE_SECRET_KEY'), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const owner = await service.auth.admin.createUser({ email: data.ownerEmail, password: data.ownerPassword, email_confirm: true });
+  if (owner.error) throw owner.error;
+  const created = await client.rpc('admin_create_restaurant', {
+    p: {
+      slug: data.slug,
+      name: { ar: data.nameAr, en: data.nameEn },
+      default_locale: 'ar',
+      enabled_locales: ['ar', 'en'],
+      template: 'modern',
+      whatsapp_e164: '+970591234567',
+      timezone: 'Asia/Hebron',
+      plan_code: 'basic',
+      owner_name: data.ownerName,
+      owner_username: data.ownerUsername,
+      owner_locale: 'ar',
+      owner_user_id: owner.data.user.id,
+    },
+  });
+  if (created.error) throw new Error(`admin_create_restaurant: ${created.error.message}`);
+  await client.auth.signOut();
+  return { ...data, id: created.data as string };
+}
+
+type Texts = Record<string, string>;
+
+/** The parts of get_storefront the journeys check. */
+export type StorefrontData = {
+  mode: string;
+  branding: { template: string; colors: Texts; logo_path: string | null } | null;
+  branches: {
+    hours: { day: number; opens: string; closes: string }[];
+    zones: { name: Texts; fee: number; min_order: number | null }[];
+  }[];
+  categories: {
+    slug: string;
+    name: Texts;
+    products: {
+      slug: string;
+      name: Texts;
+      base_price: number | null;
+      is_new: boolean;
+      is_available: boolean;
+      images: { path: string }[];
+      variants: { name: Texts; price: number; is_default: boolean }[];
+      addon_groups: { name: Texts; min_select: number; max_select: number | null; addons: { name: Texts; price: number }[] }[];
+    }[];
+  }[];
+};
+
+/** What visitors would get for a restaurant page (the storefront read model, as a visitor). */
+export async function storefront(slug: string): Promise<StorefrontData> {
+  const result = await publicClient().rpc('get_storefront', { p_slug: slug });
+  if (result.error) throw new Error(result.error.message);
+  return result.data as StorefrontData;
+}
+
+/** The public address of a stored photo, as the app builds it. */
+export function publicMediaUrl(path: string): string {
+  return `${env('NEXT_PUBLIC_SUPABASE_URL').replace(/\/+$/, '')}/storage/v1/object/public/media/${path}`;
+}

@@ -1,8 +1,8 @@
 /**
- * A small stand-in for Supabase (Auth + the REST API) for machines without Docker, such as the
- * cloud sessions where this project is developed. It runs against the same PostgreSQL test
- * database as scripts/test-db.sh, so every RPC, RLS policy and grant is the real one; only the
- * Auth server is imitated, with the endpoints and response shapes supabase-js relies on.
+ * A small stand-in for Supabase (Auth, the REST API and Storage) for machines without Docker, such
+ * as the cloud sessions where this project is developed. It runs against the same PostgreSQL test
+ * database as scripts/test-db.sh, so every RPC, RLS policy, storage policy and grant is the real
+ * one; only the servers are imitated, with the endpoints and response shapes supabase-js relies on.
  *
  * CI runs the end-to-end tests against the real Supabase stack (`supabase start`); this file only
  * exists so the same tests can run locally. Never use it outside tests.
@@ -492,13 +492,98 @@ async function table(method: string, name: string, url: URL, body: Record<string
 }
 
 // ---------------------------------------------------------------------------------------------
+// Storage (/storage/v1): uploads, removals and public downloads. Object rows are written to the
+// real storage.objects table as the caller's role, so the storage policies of the migrations
+// decide who may write where; the file bytes stay in memory.
+
+const files = new Map<string, { bytes: Buffer; contentType: string; cacheControl: string }>();
+
+const storageError = (status: number, error: string, message: string) =>
+  new HttpError(status, { statusCode: String(status), error, message });
+
+type StorageReply = { status: number; json?: unknown; file?: { bytes: Buffer; contentType: string; cacheControl: string } };
+
+async function storageAs<T>(who: Identity, run: (tx: postgres.TransactionSql) => Promise<T>): Promise<T> {
+  try {
+    return await asRole(who, run);
+  } catch (error) {
+    if (error instanceof HttpError && (error.body as { code?: string }).code === '42501') {
+      throw storageError(403, 'Unauthorized', 'new row violates row-level security policy');
+    }
+    throw error;
+  }
+}
+
+async function storage(method: string, path: string, req: http.IncomingMessage, raw: Buffer): Promise<StorageReply> {
+  const publicFile = /^\/object\/public\/([^/]+)\/(.+)$/.exec(path);
+  if (publicFile && (method === 'GET' || method === 'HEAD')) {
+    const [, bucket = '', encoded = ''] = publicFile;
+    const name = decodeURIComponent(encoded);
+    const [row] = await sql<{ public: boolean }[]>`select public from storage.buckets where id = ${bucket}`;
+    const file = files.get(`${bucket}/${name}`);
+    if (!row?.public || !file) throw storageError(400, 'not_found', 'Object not found');
+    return { status: 200, file };
+  }
+
+  const upload = /^\/object\/([^/]+)\/(.+)$/.exec(path);
+  if (upload && (method === 'POST' || method === 'PUT')) {
+    const who = await identity(req);
+    const [, bucket = '', encoded = ''] = upload;
+    const name = decodeURIComponent(encoded);
+    const [row] = await sql<{ file_size_limit: string | null; allowed_mime_types: string[] | null }[]>`
+      select file_size_limit, allowed_mime_types from storage.buckets where id = ${bucket}`;
+    if (!row) throw storageError(404, 'Bucket not found', 'Bucket not found');
+    const contentType = String(req.headers['content-type'] ?? 'application/octet-stream').split(';')[0]!.trim();
+    if (row.file_size_limit && raw.length > Number(row.file_size_limit)) {
+      throw storageError(413, 'Payload too large', 'The object exceeded the maximum allowed size');
+    }
+    if (row.allowed_mime_types?.length && !row.allowed_mime_types.includes(contentType)) {
+      throw storageError(415, 'invalid_mime_type', `mime type ${contentType} is not supported`);
+    }
+    const id = randomUUID();
+    const metadata = { size: raw.length, mimetype: contentType };
+    await storageAs(who, async (tx) => {
+      const [taken] = await tx`select 1 from storage.objects where bucket_id = ${bucket} and name = ${name}`;
+      if (taken) throw storageError(409, 'Duplicate', 'The resource already exists');
+      await tx`insert into storage.objects (id, bucket_id, name, owner_id, metadata)
+               values (${id}, ${bucket}, ${name}, ${String(who.claims.sub ?? '') || null}, ${tx.json(metadata)})`;
+    });
+    files.set(`${bucket}/${name}`, {
+      bytes: raw,
+      contentType,
+      cacheControl: String(req.headers['cache-control'] ?? 'max-age=3600'),
+    });
+    return { status: 200, json: { Id: id, Key: `${bucket}/${name}` } };
+  }
+
+  const remove = /^\/object\/([^/]+)$/.exec(path);
+  if (remove && method === 'DELETE') {
+    const who = await identity(req);
+    const [, bucket = ''] = remove;
+    const body = raw.length ? (JSON.parse(raw.toString('utf8')) as { prefixes?: unknown }) : {};
+    const names = Array.isArray(body.prefixes) ? body.prefixes.filter((n): n is string => typeof n === 'string') : [];
+    const rows = await storageAs(who, (tx) =>
+      tx<{ name: string; bucket_id: string; id: string }[]>`
+        delete from storage.objects where bucket_id = ${bucket} and name = any(${names}) returning id, name, bucket_id`,
+    );
+    for (const deleted of rows) files.delete(`${bucket}/${deleted.name}`);
+    return { status: 200, json: rows.map((r) => ({ ...r })) };
+  }
+
+  throw storageError(404, 'not_found', 'not found');
+}
+
+// ---------------------------------------------------------------------------------------------
 // server
 
-async function readBody(req: http.IncomingMessage): Promise<Record<string, unknown>> {
+async function readRaw(req: http.IncomingMessage): Promise<Buffer> {
   const chunks: Buffer[] = [];
   for await (const chunk of req) chunks.push(chunk as Buffer);
-  if (chunks.length === 0) return {};
-  const text = Buffer.concat(chunks).toString('utf8');
+  return Buffer.concat(chunks);
+}
+
+async function readBody(req: http.IncomingMessage): Promise<Record<string, unknown>> {
+  const text = (await readRaw(req)).toString('utf8');
   if (!text) return {};
   return JSON.parse(text) as Record<string, unknown>;
 }
@@ -516,6 +601,21 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', BASE);
   const method = req.method ?? 'GET';
   try {
+    if (url.pathname.startsWith('/storage/v1/')) {
+      const raw = method === 'GET' || method === 'HEAD' ? Buffer.alloc(0) : await readRaw(req);
+      const reply = await storage(method, url.pathname.slice('/storage/v1'.length), req, raw);
+      if (reply.file) {
+        res
+          .writeHead(200, {
+            'Content-Type': reply.file.contentType,
+            'Content-Length': String(reply.file.bytes.length),
+            'Cache-Control': reply.file.cacheControl,
+          })
+          .end(method === 'HEAD' ? undefined : reply.file.bytes);
+        return;
+      }
+      return send(res, reply.status, reply.json);
+    }
     const body = method === 'GET' || method === 'HEAD' ? {} : await readBody(req);
 
     if (url.pathname === '/__fake/outbox') {

@@ -30,7 +30,12 @@ describe('message catalogues', () => {
   it.each(locales)('every %s message is valid ICU and renders', (locale) => {
     const messages = load(locale);
     const t = createTranslator({ locale, messages, onError: (error) => { throw error; } });
-    const values = { count: 2, date: '1', name: 'x', page: 1, pages: 2, url: 'x', email: 'x', setup: '1', monthly: '1' };
+    const values = {
+      count: 2, date: '1', name: 'x', page: 1, pages: 2, url: 'x', email: 'x', setup: '1', monthly: '1',
+      // the restaurant's dashboard (milestone 4)
+      label: 'x', language: 'x', time: '1', done: 1, total: 6, price: '1', max: 3, min: 1, number: 1,
+      currency: '₪', from: '1', to: '2', fee: '1',
+    };
     for (const key of keys(messages)) {
       expect(() => (t as unknown as (k: string, v: object) => string)(key, values), key).not.toThrow();
     }
