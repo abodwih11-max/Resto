@@ -1,0 +1,88 @@
+# Local Supabase stack for development and CI (`supabase start`).
+# The hosted project is configured in the Supabase dashboard; docs/setup.md lists the settings
+# that must match what is written here (sign-ups off, MFA on, password rules, email template).
+
+project_id = "resto"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.pooler]
+enabled = false
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[realtime]
+enabled = false
+
+[studio]
+enabled = false
+
+# Emails are not sent locally; they are caught by Mailpit (web UI and API on this port).
+[local_smtp]
+enabled = true
+port = 54324
+
+[storage]
+enabled = false
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false
+
+[auth]
+enabled = true
+# The app's address: links in emails ({{ .SiteURL }}) point here.
+site_url = "http://127.0.0.1:3000"
+additional_redirect_urls = ["http://127.0.0.1:3000/**", "http://localhost:3000/**"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+# Accounts are created by the platform admin only (or the sign-up wizard later, server side).
+enable_signup = false
+enable_anonymous_sign_ins = false
+# Same rule as lib/validation/password.ts
+minimum_password_length = 10
+password_requirements = "letters_digits"
+
+[auth.rate_limit]
+email_sent = 60
+sign_in_sign_ups = 300
+token_verifications = 300
+token_refresh = 300
+
+[auth.email]
+# Despite its name this switches the email provider itself: false would also refuse every
+# email + password sign-in ("Email logins are disabled"). Public sign-ups stay off through
+# [auth] enable_signup = false above.
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = false
+secure_password_change = false
+max_frequency = "1s"
+
+# The link carries a token hash that /auth/confirm verifies, so it works on any device.
+[auth.email.template.recovery]
+subject = "إعادة تعيين كلمة المرور | איפוס סיסמה | Reset your password"
+content_path = "./supabase/templates/recovery.html"
+
+# Platform admins must use an authenticator app (enforced by the app and the database).
+[auth.mfa]
+max_enrolled_factors = 10
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true

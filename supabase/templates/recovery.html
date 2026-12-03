@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ar">
+  <body style="margin:0;padding:24px;background:#f5f5f4;font-family:Tahoma,Arial,sans-serif;color:#1c1917">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:12px;padding:24px">
+      <tr>
+        <td dir="rtl" lang="ar" style="text-align:right;padding-bottom:16px;border-bottom:1px solid #e7e5e4">
+          <h2 style="margin:0 0 8px">إعادة تعيين كلمة المرور</h2>
+          <p style="margin:0 0 16px;line-height:1.7">طلبتَ رابطاً لتعيين كلمة مرور جديدة. الرابط صالح لمدة ساعة ولمرة واحدة.</p>
+          <p style="margin:0">
+            <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery" style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px">تعيين كلمة مرور جديدة</a>
+          </p>
+          <p style="margin:16px 0 0;font-size:13px;color:#78716c">إن لم تطلب هذا، تجاهل الرسالة؛ كلمة مرورك الحالية لا تتغير.</p>
+        </td>
+      </tr>
+      <tr>
+        <td dir="rtl" lang="he" style="text-align:right;padding:16px 0;border-bottom:1px solid #e7e5e4">
+          <p style="margin:0 0 8px;line-height:1.7">ביקשת קישור לבחירת סיסמה חדשה. הקישור תקף לשעה אחת ולשימוש אחד.</p>
+          <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery" style="color:#0f766e">בחירת סיסמה חדשה</a>
+        </td>
+      </tr>
+      <tr>
+        <td dir="ltr" lang="en" style="text-align:left;padding-top:16px">
+          <p style="margin:0 0 8px;line-height:1.7">You asked for a link to choose a new password. It works once, for one hour.</p>
+          <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery" style="color:#0f766e">Choose a new password</a>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

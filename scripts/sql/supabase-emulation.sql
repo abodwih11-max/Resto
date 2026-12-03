@@ -23,10 +23,12 @@ $$;
 
 grant usage on schema public, extensions, auth to anon, authenticated, service_role;
 
+-- Only the columns our functions read; the real table has many more.
 create table if not exists auth.users (
   id uuid primary key,
   email text unique,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  last_sign_in_at timestamptz
 );
 
 -- Same contract as Supabase: identity comes from the request's JWT claims.

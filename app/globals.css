@@ -1,0 +1,65 @@
+@import 'tailwindcss';
+
+/* Fonts are self-hosted from npm (no request to Google at build or run time). Each file only
+   downloads the scripts a page actually uses, thanks to unicode-range. */
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/500.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
+@import '@fontsource/ibm-plex-sans-arabic/700.css';
+@import '@fontsource/ibm-plex-sans-hebrew/400.css';
+@import '@fontsource/ibm-plex-sans-hebrew/500.css';
+@import '@fontsource/ibm-plex-sans-hebrew/600.css';
+@import '@fontsource/ibm-plex-sans-hebrew/700.css';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-sans/700.css';
+
+@theme {
+  --font-sans: 'IBM Plex Sans Arabic', 'IBM Plex Sans Hebrew', 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+
+  /* Platform accent (the platform's own pages only; restaurant pages use their own branding). */
+  --color-brand-50: oklch(0.97 0.02 165);
+  --color-brand-100: oklch(0.94 0.04 165);
+  --color-brand-200: oklch(0.88 0.08 165);
+  --color-brand-500: oklch(0.62 0.13 165);
+  --color-brand-600: oklch(0.53 0.12 165);
+  --color-brand-700: oklch(0.45 0.10 165);
+  --color-brand-900: oklch(0.29 0.06 165);
+}
+
+/* Each language leads with its own script so mixed text (names, numbers) stays harmonious. */
+:lang(ar) {
+  --font-sans: 'IBM Plex Sans Arabic', 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+}
+:lang(he) {
+  --font-sans: 'IBM Plex Sans Hebrew', 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+}
+:lang(en) {
+  --font-sans: 'IBM Plex Sans', 'IBM Plex Sans Arabic', 'IBM Plex Sans Hebrew', ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  @apply bg-stone-50 text-stone-900 antialiased;
+}
+
+/* Browsers give fieldsets a minimum width equal to their widest content, which pushes forms
+   wider than a phone screen. Let them shrink like any other block. */
+fieldset {
+  min-width: 0;
+}
+
+/* Phone numbers, links, emails and codes are always left-to-right, even inside Arabic text. */
+.ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-brand-600;
+}
