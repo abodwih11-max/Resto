@@ -3,7 +3,8 @@ import { createTranslator } from 'next-intl';
 import { describe, expect, it } from 'vitest';
 import { directionOf, isLocale, localeFromAcceptLanguage, locales, pickLocalized } from '@/lib/i18n/config';
 import { formatDay, formatMoney } from '@/lib/i18n/format';
-import { ERROR_KEYS } from '@/lib/errors';
+import { ORDER_STATUSES } from '@/lib/db/types';
+import { ERROR_KEYS, ORDER_ERROR_KEYS } from '@/lib/errors';
 
 type Catalogue = Record<string, unknown>;
 
@@ -27,6 +28,16 @@ describe('message catalogues', () => {
     for (const key of ERROR_KEYS) expect(reference).toContain(`errors.${key}`);
   });
 
+  it('has a sentence for every ordering error the restaurant page can show', () => {
+    for (const key of ORDER_ERROR_KEYS) expect(reference).toContain(`storefront.errors.${key}`);
+    const extra = reference.filter((k) => k.startsWith('storefront.errors.')).map((k) => k.slice('storefront.errors.'.length));
+    expect(extra.sort()).toEqual([...ORDER_ERROR_KEYS].sort());
+  });
+
+  it('has a status sentence for every order status', () => {
+    for (const status of ORDER_STATUSES) expect(reference).toContain(`storefront.confirmation.statuses.${status}`);
+  });
+
   it.each(locales)('every %s message is valid ICU and renders', (locale) => {
     const messages = load(locale);
     const t = createTranslator({ locale, messages, onError: (error) => { throw error; } });
@@ -35,6 +46,10 @@ describe('message catalogues', () => {
       // the restaurant's dashboard (milestone 4)
       label: 'x', language: 'x', time: '1', done: 1, total: 6, price: '1', max: 3, min: 1, number: 1,
       currency: '₪', from: '1', to: '2', fee: '1',
+      // the restaurant page (milestone 5)
+      when: 'x', day: 'x', minutes: 5, shown: '5', amount: '1', groups: 'x', note: 'x', minimum: '1', missing: '1',
+      problem: 'x', status: 'x', phone: '1', index: '1', quantity: '1', options: 'x', type: 'x', zone: 'x',
+      address: 'x', method: 'x', notes: 'x', category: 'x', restaurant: 'x', products: 'x',
     };
     for (const key of keys(messages)) {
       expect(() => (t as unknown as (k: string, v: object) => string)(key, values), key).not.toThrow();

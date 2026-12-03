@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
+import sharp from 'sharp';
 import { generate } from 'otplib';
 
 // Helpers shared by the end-to-end journeys. They talk to whichever Supabase the app was built
@@ -172,7 +173,7 @@ function publicClient() {
  * A restaurant and its owner, made through the same database function the admin screens use, by an
  * admin signed in with the second factor over the API (fast set-up for the owner's journeys).
  */
-export async function createRestaurantViaApi(): Promise<OwnedRestaurant> {
+export async function createRestaurantViaApi(options: { trialDays?: number } = {}): Promise<OwnedRestaurant> {
   const admin = await createAdmin();
   const client = publicClient();
   const signedIn = await client.auth.signInWithPassword({ email: admin.email, password: admin.password });
@@ -208,6 +209,11 @@ export async function createRestaurantViaApi(): Promise<OwnedRestaurant> {
     },
   });
   if (created.error) throw new Error(`admin_create_restaurant: ${created.error.message}`);
+  if (options.trialDays) {
+    // a trial makes the page live: orders reach the restaurant (otherwise it is a demonstration)
+    const trial = await client.rpc('admin_grant_trial', { p_restaurant: created.data, p_days: options.trialDays });
+    if (trial.error) throw new Error(`admin_grant_trial: ${trial.error.message}`);
+  }
   await client.auth.signOut();
   return { ...data, id: created.data as string };
 }
@@ -248,4 +254,186 @@ export async function storefront(slug: string): Promise<StorefrontData> {
 /** The public address of a stored photo, as the app builds it. */
 export function publicMediaUrl(path: string): string {
   return `${env('NEXT_PUBLIC_SUPABASE_URL').replace(/\/+$/, '')}/storage/v1/object/public/media/${path}`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// The restaurant page (milestone 5)
+
+export type CustomerMenu = {
+  branchId: string;
+  sections: { burgers: string; drinks: string };
+  products: { burger: string; fries: string; cola: string };
+  zones: { bireh: string; ramallah: string };
+};
+
+async function ownerClient(restaurant: OwnedRestaurant) {
+  const client = publicClient();
+  const signedIn = await client.auth.signInWithPassword({ email: restaurant.ownerEmail, password: restaurant.ownerPassword });
+  if (signedIn.error) throw signedIn.error;
+  const call = async <T>(fn: string, args: Record<string, unknown>): Promise<T> => {
+    const { data, error } = await client.rpc(fn, args);
+    if (error) throw new Error(`${fn}: ${error.code} ${error.message} ${error.details ?? ''}`);
+    return data as T;
+  };
+  return { client, call };
+}
+
+/**
+ * The menu of the customer journeys, made with the owner functions the dashboard uses:
+ *   Burgers: Double burger (Medium 32 / Large 38.5, sauce required: garlic or hot, extras up to 2:
+ *            cheese +5, egg +4), Fries 12.5
+ *   Drinks:  Cola 6, sold out
+ * Delivery to Al-Bireh (10, minimum 50) and Ramallah (free); branch minimum 30; open around the clock
+ * (or closed all week with hours "closed").
+ */
+export async function setUpMenuViaApi(restaurant: OwnedRestaurant, options: { hours?: 'always' | 'closed' } = {}): Promise<CustomerMenu> {
+  const { client, call } = await ownerClient(restaurant);
+  const settings = await call<{ branch: { id: string } }>('branch_get_settings', { p_restaurant: restaurant.id });
+  const branchId = settings.branch.id;
+  const rid = restaurant.id;
+
+  const burgers = await call<string>('menu_save_category', { p_restaurant: rid, p: { name: { ar: 'برغر', en: 'Burgers' }, slug: 'burgers' } });
+  const drinks = await call<string>('menu_save_category', { p_restaurant: rid, p: { name: { ar: 'مشروبات', en: 'Drinks' }, slug: 'drinks' } });
+  const sauce = await call<string>('menu_save_addon_group', {
+    p_restaurant: rid,
+    p: { name: { ar: 'الصلصة', en: 'Sauce' }, min_select: 1, max_select: 1, addons: [
+      { name: { ar: 'ثوم', en: 'Garlic' }, price: 0, is_available: true },
+      { name: { ar: 'حار', en: 'Hot' }, price: 0, is_available: true },
+    ] },
+  });
+  const extras = await call<string>('menu_save_addon_group', {
+    p_restaurant: rid,
+    p: { name: { ar: 'إضافات', en: 'Extras' }, min_select: 0, max_select: 2, addons: [
+      { name: { ar: 'جبنة', en: 'Cheese' }, price: 5, is_available: true },
+      { name: { ar: 'بيض', en: 'Egg' }, price: 4, is_available: true },
+    ] },
+  });
+  const burger = await call<string>('menu_save_product', {
+    p_restaurant: rid,
+    p: {
+      category_id: burgers,
+      slug: 'double-burger',
+      name: { ar: 'برغر دبل', en: 'Double burger' },
+      description: { ar: 'قطعتا لحم مشوي على الفحم مع جبنة', en: 'Two charcoal-grilled patties with cheese' },
+      variants: [
+        { name: { ar: 'وسط', en: 'Medium' }, price: 32, is_default: true, is_available: true },
+        { name: { ar: 'كبير', en: 'Large' }, price: 38.5, is_default: false, is_available: true },
+      ],
+      addon_group_ids: [sauce, extras],
+      is_visible: true,
+      is_available: true,
+      is_featured: true,
+    },
+  });
+  const fries = await call<string>('menu_save_product', {
+    p_restaurant: rid,
+    p: { category_id: burgers, slug: 'fries', name: { ar: 'بطاطا', en: 'Fries' }, price: 12.5, is_visible: true, is_available: true, is_new: true },
+  });
+  const cola = await call<string>('menu_save_product', {
+    p_restaurant: rid,
+    p: { category_id: drinks, slug: 'cola', name: { ar: 'كولا', en: 'Cola' }, price: 6, is_visible: true, is_available: false },
+  });
+
+  await call('branch_save_settings', {
+    p_branch: branchId,
+    p: {
+      whatsapp_e164: '+970591234567',
+      address: { ar: 'رام الله، شارع الإرسال', en: 'Al-Irsal Street, Ramallah' },
+      prep_minutes: 20,
+      min_order: 30,
+      accepts_delivery: true,
+      accepts_pickup: true,
+    },
+  });
+  const always = [0, 1, 2, 3, 4, 5, 6].map((day) => ({ day, opens: '00:00', closes: '24:00' }));
+  await call('branch_set_hours', { p_branch: branchId, p_hours: options.hours === 'closed' ? [] : always });
+  const bireh = await call<string>('branch_save_zone', {
+    p_branch: branchId,
+    p: { name: { ar: 'البيرة', en: 'Al-Bireh' }, fee: 10, min_order: 50, is_active: true },
+  });
+  const ramallah = await call<string>('branch_save_zone', {
+    p_branch: branchId,
+    p: { name: { ar: 'رام الله', en: 'Ramallah' }, fee: 0, min_order: null, is_active: true },
+  });
+  await client.auth.signOut();
+  return { branchId, sections: { burgers, drinks }, products: { burger, fries, cola }, zones: { bireh, ramallah } };
+}
+
+/** An owner function call outside the browser (to change the menu while a customer looks). */
+export async function asOwner<T>(restaurant: OwnedRestaurant, fn: string, args: Record<string, unknown>): Promise<T> {
+  const { client, call } = await ownerClient(restaurant);
+  try {
+    return await call<T>(fn, args);
+  } finally {
+    await client.auth.signOut();
+  }
+}
+
+export type SavedOrder = {
+  order_no: number;
+  status: string;
+  is_demo: boolean;
+  type: string;
+  customer_name: string;
+  customer_phone: string;
+  address: string | null;
+  notes: string | null;
+  zone_id: string | null;
+  payment_method: string;
+  locale: string;
+  subtotal: number;
+  delivery_fee: number;
+  total: number;
+  ip_hash: string | null;
+};
+
+/** The order as it was saved (service key: the test checks what the restaurant will get). */
+export async function savedOrder(token: string): Promise<SavedOrder | null> {
+  const service = createClient(env('NEXT_PUBLIC_SUPABASE_URL'), env('SUPABASE_SECRET_KEY'), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data, error } = await service
+    .from('orders')
+    .select('order_no, status, is_demo, type, customer_name, customer_phone, address, notes, zone_id, payment_method, locale, subtotal, delivery_fee, total, ip_hash')
+    .eq('public_token', token);
+  if (error) throw error;
+  const row = (data as Record<string, unknown>[])[0];
+  if (!row) return null;
+  // PostgREST sends bigint and numeric as JSON numbers, the local fake as strings
+  return {
+    ...(row as SavedOrder),
+    order_no: Number(row.order_no),
+    subtotal: Number(row.subtotal),
+    delivery_fee: Number(row.delivery_fee),
+    total: Number(row.total),
+  };
+}
+
+/** A small solid-colour WebP, as lib/services/images.ts would store it. */
+async function webp(width: number, height: number, color: string): Promise<Buffer> {
+  return sharp({ create: { width, height, channels: 3, background: color } }).webp({ quality: 80 }).toBuffer();
+}
+
+/**
+ * Cover, logo and a product photo, stored the way the dashboard stores them (the owner's session,
+ * the restaurant's folder, a new random name) and linked with the owner functions.
+ */
+export async function addPhotosViaApi(restaurant: OwnedRestaurant, menu: CustomerMenu) {
+  const { client, call } = await ownerClient(restaurant);
+  const store = async (folder: 'branding' | 'products', name: string, bytes: Buffer) => {
+    const path = `${restaurant.id}/${folder}/${name}.webp`;
+    const { error } = await client.storage.from('media').upload(path, bytes, { contentType: 'image/webp', upsert: false });
+    if (error) throw new Error(`upload ${path}: ${error.message}`);
+    return path;
+  };
+  const cover = await store('branding', `cover-${uniqueId()}`, await webp(1600, 900, '#7c2d12'));
+  const logo = await store('branding', `logo-${uniqueId()}`, await webp(512, 512, '#fbbf24'));
+  const name = `burger-${uniqueId()}`;
+  const photo = await store('products', name, await webp(1200, 900, '#92400e'));
+  await store('products', `${name}-480`, await webp(480, 360, '#92400e'));
+  await call('branding_set_image', { p_restaurant: restaurant.id, p_kind: 'cover', p_path: cover });
+  await call('branding_set_image', { p_restaurant: restaurant.id, p_kind: 'logo', p_path: logo });
+  await call('menu_add_product_image', { p_restaurant: restaurant.id, p_product: menu.products.burger, p_path: photo });
+  await client.auth.signOut();
+  return { cover, logo, photo };
 }

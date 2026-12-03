@@ -14,6 +14,9 @@ export type RestaurantProfileInput = {
   description: LocalizedText;
   default_locale: string;
   enabled_locales: string[];
+  /** search-engine texts; empty means "write them from the name and description" */
+  seo_title?: LocalizedText;
+  seo_description?: LocalizedText;
 };
 
 export function saveRestaurantProfile(db: RpcClient, restaurantId: string, input: RestaurantProfileInput) {

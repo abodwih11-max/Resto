@@ -13,8 +13,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
-    // platform pages and restaurant pages have separate root layouts, so the 404 for unknown
-    // addresses is app/global-not-found.tsx
+    // platform pages and restaurant pages have separate root layouts, so the 404 for addresses
+    // nothing matches (/r/... is reserved, everything else may be a restaurant) is
+    // app/global-not-found.tsx
     globalNotFound: true,
     serverActions: {
       // photo uploads: phones shrink photos first and lib/media.ts refuses more than 4 MB; the
@@ -24,6 +25,21 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
+  },
+  async rewrites() {
+    // Restaurant pages: /abu-ali[/en][/...] is served by app/(storefront)/r/<language or _>/abu-ali/...
+    // "fallback" rewrites apply only when no platform page matched, and they are resolved by the
+    // host's router, so cached restaurant pages are served without running any function first.
+    return {
+      beforeFiles: [],
+      afterFiles: [],
+      fallback: [
+        { source: '/:slug/:locale(ar|he|en)', destination: '/r/:locale/:slug' },
+        { source: '/:slug/:locale(ar|he|en)/:path*', destination: '/r/:locale/:slug/:path*' },
+        { source: '/:slug', destination: '/r/_/:slug' },
+        { source: '/:slug/:path*', destination: '/r/_/:slug/:path*' },
+      ],
+    };
   },
 };
 

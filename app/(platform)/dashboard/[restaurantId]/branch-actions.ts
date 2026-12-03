@@ -168,6 +168,8 @@ export async function saveRestaurantProfileAction(restaurantId: string, _prev: F
     description: localizedFromForm(formData, 'description'),
     default_locale: typeof defaultLocale === 'string' ? defaultLocale : '',
     enabled_locales: enabled,
+    seo_title: localizedFromForm(formData, 'seo_title'),
+    seo_description: localizedFromForm(formData, 'seo_description'),
   });
   if (!result.ok) return failureState(result, formValues(formData, ['enabled_locales']));
   storefrontChanged(restaurantId);

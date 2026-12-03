@@ -3,6 +3,7 @@
 import { refresh, revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { currentAdmin } from '@/lib/auth/context';
+import { storefrontChanged, storefrontLinkChanged } from '@/lib/cache';
 import { createServerSupabase } from '@/lib/db/server';
 import type { ErrorKey, FieldErrors } from '@/lib/errors';
 import { supabaseAuthAdmin } from '@/lib/integrations/auth-admin';
@@ -67,6 +68,8 @@ export async function createRestaurantAction(_prev: ActionState, formData: FormD
   if (!result.ok) return { error: result.error.key, fields: result.error.fields, values };
 
   revalidatePath('/admin/restaurants');
+  // a visit before the restaurant existed may have left a cached "not found" at this link
+  storefrontLinkChanged(input.data.slug);
   redirect(`/admin/restaurants/${result.data.restaurantId}?created=${result.data.createdAccount ? 'new' : 'linked'}`);
 }
 
@@ -82,6 +85,9 @@ export async function updateRestaurantAction(restaurantId: string, _prev: Action
   const result = await updateRestaurant(await createServerSupabase(), restaurantId, input.data);
   if (!result.ok) return { error: result.error.key, fields: result.error.fields, values };
 
+  // name, languages, link or status: the restaurant page changes (the old link stops working)
+  storefrontChanged(restaurantId);
+  storefrontLinkChanged(input.data.slug);
   revalidatePath('/admin/restaurants');
   redirect(`/admin/restaurants/${restaurantId}?saved=1`);
 }
@@ -109,6 +115,8 @@ export async function grantTrialAction(restaurantId: string, _prev: ActionState,
 
   const result = await grantTrial(await createServerSupabase(), restaurantId, days);
   if (!result.ok) return { error: result.error.key, values: { days: daysRaw } };
+  // a demonstration page becomes a live one: orders now reach the restaurant
+  storefrontChanged(restaurantId);
   revalidatePath('/admin/restaurants');
   refresh();
   return { done: true };
@@ -123,6 +131,7 @@ export async function cancelSubscriptionAction(restaurantId: string, _prev: Acti
 
   const result = await cancelSubscription(await createServerSupabase(), restaurantId, reason);
   if (!result.ok) return { error: result.error.key, values: { reason } };
+  storefrontChanged(restaurantId);
   revalidatePath('/admin/restaurants');
   refresh();
   return { done: true };

@@ -28,10 +28,11 @@ Source of truth: `docs/PLAN.md` (product plan), `docs/database.md` (data and sec
 6. Every `security definer` function sets `search_path = ''`, checks permissions itself, and has
    explicit EXECUTE grants (functions start revoked from PUBLIC).
 7. The service-role key is server-only and used only for: `place_order` (after the server's bot
-   and rate checks), cron jobs, webhooks, login support (`resolve_login_email`,
-   `consume_rate_limit`), auth user management (Auth admin API, after
+   and rate checks in `POST /api/v1/orders`), rate limits (`consume_rate_limit`), cron jobs,
+   webhooks, login support (`resolve_login_email`), auth user management (Auth admin API, after
    `admin_authorize_account_action` approved it with the admin's own session), the AI worker.
-   It lives in `lib/db/server.ts` (`createServiceSupabase`) and nowhere else.
+   It lives in `lib/db/server.ts` (`createServiceSupabase`) and nowhere else. Restaurant pages
+   read with `createVisitorSupabase` (publishable key, no session, no cookies).
 8. No hardcoded business data in the app: everything comes from the database.
 9. Migrations already pushed are never edited; add a new migration.
 10. Authorization in the app comes from the database, never from cookies: pages call
@@ -42,7 +43,10 @@ Source of truth: `docs/PLAN.md` (product plan), `docs/database.md` (data and sec
     `lib/integrations/*` (e.g. `AuthAdmin`) so services can be tested with fakes.
 12. Every visible string lives in `messages/{ar,he,en}.json`; `ar` is the reference catalogue and a
     unit test requires the other two to have exactly the same keys. Errors shown to people are keys
-    from `lib/errors.ts`, never raw database or Auth messages.
+    from `lib/errors.ts`, never raw database or Auth messages (visitors ordering get
+    `ORDER_ERROR_KEYS`, worded for customers under `storefront.errors`). Client components avoid
+    ICU number formatting (`#`, `{n, number}`): pass digits as strings (`shown`), because browsers'
+    Arabic number format may differ from the server's and break hydration.
 13. Layout works in both directions: use logical utilities (`ms-`, `pe-`, `start-`, `text-start`);
     ESLint rejects `ml-`/`pr-`/`left-`/`text-right`. Values that are always left-to-right (links,
     emails, phone numbers, codes) get `dir="ltr"`, the `.ltr` class, or `isolateLtr()` inside a
@@ -54,10 +58,20 @@ Source of truth: `docs/PLAN.md` (product plan), `docs/database.md` (data and sec
     (`private.can_write_media`) and the database's path checks enforce the folder. Every upload
     gets a new file name, because files are cached for a year.
 15. Restaurant dashboard writes go through the owner RPCs of `*_owner_dashboard.sql` (one call per
-    form, atomic), never through table writes, so a phone app can reuse them. Every change calls
-    `storefrontChanged()` (`lib/cache.ts`), the cache tag the restaurant page will use.
+    form, atomic), never through table writes, so a phone app can reuse them. Every change visitors
+    can see calls `storefrontChanged(restaurantId)` (`lib/cache.ts`): restaurant pages are cached
+    (`lib/services/storefront.ts`, tags `storefront:<id>` and `storefront-link:<slug>`) and are
+    otherwise only rebuilt every 5 minutes. Admin changes of a link also call
+    `storefrontLinkChanged(slug)`. A write that skips these (a direct RPC, a database job) shows on
+    the page within 5 minutes; orders are checked by `place_order` regardless.
 16. Server Components must not call functions exported from a `'use client'` module (on the server
     they are references, and the page fails at run time); put shared helpers in `lib/`.
+17. Restaurant pages never read cookies, headers or `searchParams` (that would make every visit run
+    a function). The language is in the address (`/abu-ali/en`), rewritten by `next.config.ts`
+    (fallback rewrites) to `app/(storefront)/r/<locale or _>/<slug>/...`; `r` is a reserved
+    restaurant link and `private.is_reserved_menu_slug` keeps section links clear of the page's own
+    words (`ar`, `he`, `en`, `order`, ...). Per-visitor state (cart, language choice, remembered
+    details) lives in the browser (`lib/storefront/memory.ts`).
 
 ## Commands
 
@@ -102,12 +116,21 @@ app/(platform)/      platform pages, own root layout (language from cookie/profi
 app/(platform)/dashboard/[restaurantId]/
                      one restaurant's dashboard: overview, menu, addons, branding, hours,
                      delivery, settings (+ Server Actions next to the pages)
-app/(storefront)/    restaurant pages (milestone 5), with their own root layout so they never read
-                     cookies and stay cacheable
-proxy.ts             session refresh + sign-in redirect for /admin and /dashboard only
+app/(storefront)/r/[locale]/[slug]/
+                     restaurant pages, own root layout (language and branding from the address):
+                     [[...path]] menu / section / product (cached), order/[token] confirmation
+                     (dynamic), share.jpg, app-icon.png, sitemap.xml
+app/api/v1/orders    POST: places an order (bot and rate checks, then place_order); the phone app
+                     will use it too
+app/robots.ts        search engines: restaurant pages yes, platform pages no
+proxy.ts             session refresh + sign-in redirect for /admin and /dashboard only (restaurant
+                     pages never run it)
 lib/auth/            session context and guards, post-login routing
 lib/services/        business operations (restaurants, accounts, auth, rate limits, menu, branding,
-                     branch, images)
+                     branch, images, storefront loader, orders, share images)
+lib/storefront/      restaurant page logic, safe in the browser: addresses, view model, cart,
+                     opening hours and status, theme, SEO and sitemap, browser memory
+lib/orders/          checkout rules, the order request (Zod), the WhatsApp message and link
 lib/integrations/    adapters to external providers (Supabase Auth admin API, media storage)
 lib/owner/           dashboard page loaders (cached per request), addresses, form state
 lib/media.ts         bucket name, public file addresses (safe in the browser)

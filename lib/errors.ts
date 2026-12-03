@@ -141,3 +141,77 @@ export type Result<T> = { ok: true; data: T } | { ok: false; error: AppError };
 
 export const ok = <T>(data: T): Result<T> => ({ ok: true, data });
 export const fail = (key: ErrorKey, fields?: FieldErrors): Result<never> => ({ ok: false, error: fields ? { key, fields } : { key } });
+
+// ---------------------------------------------------------------------------------------------
+// Ordering on the restaurant page. Visitors get their own sentences (messages "storefront.errors"):
+// the same key can mean something else to a restaurant owner (INVALID_NAME is the customer's
+// name here). place_order raises most of them (RO001); the server adds the rest.
+
+export const ORDER_ERROR_KEYS = [
+  'UNEXPECTED',
+  'NETWORK',
+  'RATE_LIMITED',
+  'INVALID_REQUEST',
+  'INVALID_ORDER_TYPE',
+  'INVALID_NAME',
+  'INVALID_PHONE',
+  'NOTES_TOO_LONG',
+  'EMPTY_CART',
+  'TOO_MANY_ITEMS',
+  'RESTAURANT_UNAVAILABLE',
+  'ORDERING_BLOCKED',
+  'TOO_MANY_OPEN_ORDERS',
+  'BRANCH_NOT_FOUND',
+  'ORDERS_PAUSED',
+  'BRANCH_CLOSED',
+  'DELIVERY_UNAVAILABLE',
+  'ZONE_REQUIRED',
+  'ZONE_NOT_SERVED',
+  'ADDRESS_REQUIRED',
+  'INVALID_PAYMENT_METHOD',
+  'PICKUP_UNAVAILABLE',
+  'INVALID_QUANTITY',
+  'ITEM_UNAVAILABLE',
+  'VARIANT_REQUIRED',
+  'INVALID_VARIANT',
+  'INVALID_OPTIONS',
+  'NOTE_TOO_LONG',
+  'BELOW_MINIMUM',
+] as const;
+
+export type OrderErrorKey = (typeof ORDER_ERROR_KEYS)[number];
+
+export function isOrderErrorKey(value: unknown): value is OrderErrorKey {
+  return typeof value === 'string' && (ORDER_ERROR_KEYS as readonly string[]).includes(value);
+}
+
+/** Checkout fields that can be wrong on their own (shown next to the field). */
+export type CheckoutField = 'customer_name' | 'customer_phone' | 'zone_id' | 'address' | 'notes';
+
+export type OrderError = {
+  key: OrderErrorKey;
+  /** place_order's detail: the cart line (1-based), the minimum and subtotal, the pause end */
+  detail?: { line?: number; minimum?: number; subtotal?: number; until?: string };
+  fields?: Partial<Record<CheckoutField, OrderErrorKey>>;
+};
+
+/** Turns a place_order error into something the restaurant page can explain. */
+export function orderErrorFromDb(error: DbError | null | undefined): OrderError {
+  if (!error || error.code !== 'RO001') return { key: 'UNEXPECTED' };
+  const key: OrderErrorKey = isOrderErrorKey(error.message) ? error.message : 'UNEXPECTED';
+  const raw = parseDetail(error.details);
+  const detail: NonNullable<OrderError['detail']> = {};
+  if (typeof raw.line === 'number') detail.line = raw.line;
+  if (typeof raw.minimum === 'number' || typeof raw.minimum === 'string') detail.minimum = Number(raw.minimum);
+  if (typeof raw.subtotal === 'number' || typeof raw.subtotal === 'string') detail.subtotal = Number(raw.subtotal);
+  if (typeof raw.until === 'string') detail.until = raw.until;
+  const field: CheckoutField | undefined = (
+    { INVALID_NAME: 'customer_name', INVALID_PHONE: 'customer_phone', ZONE_NOT_SERVED: 'zone_id',
+      ADDRESS_REQUIRED: 'address', NOTES_TOO_LONG: 'notes' } as Partial<Record<OrderErrorKey, CheckoutField>>
+  )[key];
+  return {
+    key,
+    ...(Object.keys(detail).length > 0 ? { detail } : {}),
+    ...(field ? { fields: { [field]: key } } : {}),
+  };
+}

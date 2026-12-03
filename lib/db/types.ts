@@ -245,6 +245,8 @@ export type DashboardRestaurant = {
     default_locale: Locale;
     enabled_locales: Locale[];
     currency: string;
+    /** search-engine texts; empty objects mean "use the automatic ones" */
+    seo: { title: LocalizedText; description: LocalizedText };
   };
   public_mode: PublicMode;
   role: Role | null;
@@ -322,4 +324,126 @@ export type BranchSettings = {
   closures: BranchClosure[];
   zones: DeliveryZone[];
   branches: { id: string; name: LocalizedText; is_main: boolean }[];
+};
+
+// ---------------------------------------------------------------------------------------------
+// The restaurant page (milestone 5)
+// ---------------------------------------------------------------------------------------------
+
+/** One opening shift: day 0 = Sunday, times as Postgres writes them ("09:00:00", "24:00:00"). */
+export type StorefrontShift = { day: number; opens: string; closes: string };
+
+export type StorefrontZone = { id: string; name: LocalizedText; fee: number; min_order: number | null };
+
+export type StorefrontBranch = {
+  id: string;
+  name: LocalizedText;
+  is_main: boolean;
+  whatsapp_e164: string;
+  address: LocalizedText;
+  latitude: number | null;
+  longitude: number | null;
+  timezone: string;
+  prep_minutes: number;
+  min_order: number;
+  accepts_delivery: boolean;
+  accepts_pickup: boolean;
+  open_now: boolean;
+  orders_paused: boolean;
+  orders_paused_until: string | null;
+  temp_closed_until: string | null;
+  /** closure periods running now or starting within a week */
+  closures: { starts_at: string; ends_at: string }[];
+  hours: StorefrontShift[];
+  zones: StorefrontZone[];
+};
+
+export type StorefrontAddon = { id: string; name: LocalizedText; price: number; is_available: boolean };
+
+export type StorefrontAddonGroup = {
+  id: string;
+  name: LocalizedText;
+  min_select: number;
+  max_select: number | null;
+  addons: StorefrontAddon[];
+};
+
+export type StorefrontVariant = { id: string; name: LocalizedText; price: number; is_default: boolean; is_available: boolean };
+
+export type StorefrontProduct = {
+  id: string;
+  slug: string;
+  kind: 'simple' | 'combo';
+  name: LocalizedText;
+  description: LocalizedText;
+  base_price: number | null;
+  is_featured: boolean;
+  is_new: boolean;
+  is_available: boolean;
+  images: { path: string; alt: LocalizedText }[];
+  variants: StorefrontVariant[];
+  addon_groups: StorefrontAddonGroup[];
+};
+
+export type StorefrontCategory = { id: string; slug: string; name: LocalizedText; products: StorefrontProduct[] };
+
+/** get_storefront: everything visitors may see. Null when the restaurant is unknown or off. */
+export type Storefront = {
+  mode: 'live' | 'demo';
+  restaurant: {
+    id: string;
+    slug: string;
+    name: LocalizedText;
+    description: LocalizedText;
+    default_locale: Locale;
+    enabled_locales: Locale[];
+    currency: string;
+    seo: { title?: LocalizedText; description?: LocalizedText };
+  };
+  branding: Branding | null;
+  branches: StorefrontBranch[];
+  categories: StorefrontCategory[];
+};
+
+export const ORDER_STATUSES = ['new', 'pending_confirmation', 'accepted', 'preparing', 'ready', 'completed', 'cancelled'] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+export type OrderType = 'delivery' | 'pickup';
+export type PaymentMethod = 'cash_on_delivery' | 'cash_at_pickup';
+
+export type OrderReceiptLine = {
+  line_no: number;
+  product_name: LocalizedText;
+  variant_name: LocalizedText | null;
+  quantity: number;
+  unit_price: number;
+  options_total: number;
+  line_total: number;
+  note: string | null;
+  options: { group_name: LocalizedText; addon_name: LocalizedText; price: number }[];
+};
+
+/**
+ * private.order_receipt: what place_order returns (with the customer's details) and what the
+ * confirmation page gets through get_order_confirmation (name only).
+ */
+export type OrderReceipt = {
+  order_id: string;
+  order_no: number;
+  public_token: string;
+  status: OrderStatus;
+  is_demo: boolean;
+  type: OrderType;
+  locale: Locale;
+  currency: string;
+  subtotal: number;
+  discount: number;
+  delivery_fee: number;
+  total: number;
+  payment_method: PaymentMethod;
+  placed_at: string;
+  restaurant: { slug: string; name: LocalizedText };
+  branch: { id: string; name: LocalizedText; whatsapp_e164: string; prep_minutes: number };
+  zone: { id: string; name: LocalizedText } | null;
+  customer: { name: string; phone?: string; address?: string | null; notes?: string | null };
+  lines: OrderReceiptLine[];
 };

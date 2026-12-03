@@ -28,6 +28,19 @@
   --color-brand-900: oklch(0.29 0.06 165);
 }
 
+/* Restaurant pages: the restaurant's own colours, set on <body> from its branding
+   (lib/storefront/theme.ts, app/storefront.css). */
+@theme inline {
+  --color-sf-primary: var(--sf-primary);
+  --color-sf-on-primary: var(--sf-on-primary);
+  --color-sf-accent: var(--sf-accent);
+  --color-sf-bg: var(--sf-bg);
+  --color-sf-text: var(--sf-text);
+  --color-sf-muted: var(--sf-muted);
+  --color-sf-surface: var(--sf-surface);
+  --color-sf-line: var(--sf-line);
+}
+
 /* Each language leads with its own script so mixed text (names, numbers) stays harmonious. */
 :lang(ar) {
   --font-sans: 'IBM Plex Sans Arabic', 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;

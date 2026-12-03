@@ -15,6 +15,8 @@ type Defaults = {
   description: Partial<Record<Locale, string>>;
   enabled_locales: Locale[];
   default_locale: Locale;
+  seo_title: Partial<Record<Locale, string>>;
+  seo_description: Partial<Record<Locale, string>>;
 };
 
 /** The restaurant's names, short description and the languages of its page. */
@@ -87,6 +89,31 @@ export function ProfileForm({ restaurantId, defaults, link }: { restaurantId: st
             ))}
           </Select>
         </Field>
+        <fieldset className="space-y-4 rounded-lg border border-stone-200 p-4">
+          <legend className="px-1 text-sm font-medium text-stone-800">{t('owner.settings.seo')}</legend>
+          <p className="text-xs text-stone-500">{t('owner.settings.seoHint')}</p>
+          <LocalizedField
+            name="seo_title"
+            label={t('owner.settings.seoTitle')}
+            hint={t('owner.settings.seoTitleHint')}
+            locales={shown}
+            defaultLocale={defaults.default_locale}
+            values={text('seo_title', defaults.seo_title)}
+            maxLength={70}
+            error={error('seo_title')}
+          />
+          <LocalizedField
+            name="seo_description"
+            label={t('owner.settings.seoDescription')}
+            hint={t('owner.settings.seoDescriptionHint')}
+            locales={shown}
+            defaultLocale={defaults.default_locale}
+            values={text('seo_description', defaults.seo_description)}
+            multiline
+            maxLength={160}
+            error={error('seo_description')}
+          />
+        </fieldset>
         <div className="space-y-1">
           <p className="text-sm font-medium text-stone-800">{t('owner.settings.link')}</p>
           <p className="ltr text-sm break-all text-stone-700" dir="ltr">
