@@ -31,7 +31,10 @@ Source of truth: `docs/PLAN.md` (product plan), `docs/database.md` (data and sec
    and rate checks in `POST /api/v1/orders`), visitor statistics (`record_storefront_events`, after
    `POST /api/v1/events` hashed the visit and the address), rate limits (`consume_rate_limit`), cron jobs,
    webhooks, login support (`resolve_login_email`), auth user management (Auth admin API, after
-   `admin_authorize_account_action` approved it with the admin's own session), the AI worker.
+   `admin_authorize_account_action` approved it with the admin's own session), the email sender
+   (`lib/notifications/send-now.ts`: `notifications_claim` / `notifications_finish`, run by
+   `GET /api/cron/notifications` behind `CRON_SECRET` and through `after()` once an admin billing
+   action or a support request succeeded), the AI worker.
    It lives in `lib/db/server.ts` (`createServiceSupabase`) and nowhere else. Restaurant pages
    read with `createVisitorSupabase` (publishable key, no session, no cookies).
 8. No hardcoded business data in the app: everything comes from the database.
@@ -73,6 +76,16 @@ Source of truth: `docs/PLAN.md` (product plan), `docs/database.md` (data and sec
     restaurant link and `private.is_reserved_menu_slug` keeps section links clear of the page's own
     words (`ar`, `he`, `en`, `order`, ...). Per-visitor state (cart, language choice, remembered
     details) lives in the browser (`lib/storefront/memory.ts`).
+18. Subscription states follow from dates (`private.due_status`); only the daily job
+    (`private.billing_daily`) moves them forward, and payments, reversals and new delays settle
+    them through the same rule. Emails are rows of `notification_logs` queued by the database
+    (the trigger on `billing_events`, the daily job, `support_open_ticket`), each with a unique
+    `dedup_key`; the app never sends a billing email by itself, it only drains the queue
+    (`lib/services/notifications.ts`) with a `Mailer` from `lib/integrations/mailer.ts` (Resend, or
+    `MAIL_TRANSPORT=log` in tests). Texts come from `emails.*` in the message catalogues.
+    Payment proofs go through `lib/services/billing.ts` (images re-encoded to WebP, PDFs checked)
+    into the private `billing` bucket under `<restaurant_id>/payments/`, read and written with the
+    admin's own session; they are never public and are served by the admin proof route only.
 
 ## Commands
 
@@ -92,7 +105,7 @@ new RPC needs permission and validation tests; a new screen or journey needs a P
 the phone and desktop projects.
 
 `tests/support/fake-supabase.ts` imitates only the Supabase Auth endpoints, REST shapes and Storage
-calls (upload, remove, public download) that supabase-js uses; the SQL, RLS, storage policies and
+calls (upload, remove, public and signed-in download) that supabase-js uses; the SQL, RLS, storage policies and
 RPCs underneath are the real ones. If the app starts using
 another Auth endpoint or a PostgREST feature (embedded selects, filters other than `eq`), extend
 the fake, and rely on the CI e2e job (real Supabase) as the final word.
@@ -114,10 +127,15 @@ the fake, and rely on the CI e2e job (real Supabase) as the final word.
 ```text
 app/(platform)/      platform pages, own root layout (language from cookie/profile):
                      login, forgot-password, reset-password, mfa, auth/confirm, admin/*, dashboard/*
+app/(platform)/admin/
+                     the platform admin: restaurants (list, new, profile, [id]/billing with the
+                     payment proof route), plans, finance, support requests, settings (tax rate,
+                     payment instructions, alerts address)
 app/(platform)/dashboard/[restaurantId]/
                      one restaurant's dashboard: overview, orders (board, order page, blocked
                      numbers, orders/version polled by the board), menu, addons, branding, hours,
-                     delivery, stats, qr (+ qr/png), settings (+ Server Actions next to the pages)
+                     delivery, stats, qr (+ qr/png), billing (subscription and invoices), help (FAQ
+                     and support requests), settings (+ Server Actions next to the pages)
 app/(storefront)/r/[locale]/[slug]/
                      restaurant pages, own root layout (language and branding from the address):
                      [[...path]] menu / section / product (cached), order/[token] confirmation
@@ -125,19 +143,25 @@ app/(storefront)/r/[locale]/[slug]/
 app/api/v1/orders    POST: places an order (bot and rate checks, then place_order); the phone app
                      will use it too. GET orders/<token>: the order's status (confirmation page)
 app/api/v1/events    POST: visitor events of restaurant pages (sendBeacon), for statistics
+app/api/cron/notifications
+                     GET: sends the queued emails (Vercel Cron in vercel.json, `Authorization:
+                     Bearer CRON_SECRET`)
 app/robots.ts        search engines: restaurant pages yes, platform pages no
 proxy.ts             session refresh + sign-in redirect for /admin and /dashboard only (restaurant
                      pages never run it)
 lib/auth/            session context and guards, post-login routing
 lib/services/        business operations (restaurants, accounts, auth, rate limits, menu, branding,
                      branch, images, storefront loader, orders, share images, order board,
-                     statistics, visitor events)
+                     statistics, visitor events, billing and payment proofs, email sending, support)
 lib/storefront/      restaurant page logic, safe in the browser: addresses, view model, cart,
                      opening hours and status, theme, SEO and sitemap, browser memory, visit events
 lib/orders/          checkout rules, the order request (Zod), the WhatsApp message and link, the
                      orders board's rules (next steps, cancel reasons)
 lib/stats/           the statistics period (presets, days in the restaurant's time zone)
-lib/integrations/    adapters to external providers (Supabase Auth admin API, media storage)
+lib/billing.ts       billing event keys, the owner's subscription banner, money text, finance periods
+lib/notifications/   email rendering (templates, recipients' language) and the send-now helper
+lib/integrations/    adapters to external providers (Supabase Auth admin API, media storage,
+                     payment proofs storage, the mailer)
 lib/owner/           dashboard page loaders (cached per request), addresses, form state, QR codes
 lib/media.ts         bucket name, public file addresses (safe in the browser)
 lib/validation/      input rules shared by forms and services (Zod + small helpers)

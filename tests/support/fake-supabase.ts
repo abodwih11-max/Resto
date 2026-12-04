@@ -492,9 +492,10 @@ async function table(method: string, name: string, url: URL, body: Record<string
 }
 
 // ---------------------------------------------------------------------------------------------
-// Storage (/storage/v1): uploads, removals and public downloads. Object rows are written to the
-// real storage.objects table as the caller's role, so the storage policies of the migrations
-// decide who may write where; the file bytes stay in memory.
+// Storage (/storage/v1): uploads, removals, public downloads and signed-in downloads of private
+// buckets. Object rows are written to and read from the real storage.objects table as the caller's
+// role, so the storage policies of the migrations decide who may write and read where; the file
+// bytes stay in memory.
 
 const files = new Map<string, { bytes: Buffer; contentType: string; cacheControl: string }>();
 
@@ -526,6 +527,17 @@ async function storage(method: string, path: string, req: http.IncomingMessage, 
   }
 
   const upload = /^\/object\/([^/]+)\/(.+)$/.exec(path);
+  if (upload && (method === 'GET' || method === 'HEAD')) {
+    // a download with the caller's session (supabase-js download()): only what the select
+    // policies let this caller see
+    const who = await identity(req);
+    const [, bucket = '', encoded = ''] = upload;
+    const name = decodeURIComponent(encoded);
+    const visible = await storageAs(who, (tx) => tx`select 1 from storage.objects where bucket_id = ${bucket} and name = ${name}`);
+    const file = files.get(`${bucket}/${name}`);
+    if (visible.length === 0 || !file) throw storageError(400, 'not_found', 'Object not found');
+    return { status: 200, file };
+  }
   if (upload && (method === 'POST' || method === 'PUT')) {
     const who = await identity(req);
     const [, bucket = '', encoded = ''] = upload;

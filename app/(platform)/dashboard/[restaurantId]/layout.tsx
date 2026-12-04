@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { BillingBanner } from '@/components/owner/billing-banner';
 import { SectionTabs, type SectionTab } from '@/components/owner/section-tabs';
 import { PublicModeBadge } from '@/components/status-badges';
 import { buttonClasses } from '@/components/ui/button';
@@ -40,6 +41,8 @@ export default async function RestaurantLayout({ children, params }: Props) {
         ]
       : []),
     ...(data.can.stats ? [{ href: ownerPath(restaurantId, 'stats'), label: t('nav.stats') }] : []),
+    ...(data.can.billing ? [{ href: ownerPath(restaurantId, 'billing'), label: t('nav.billing') }] : []),
+    { href: ownerPath(restaurantId, 'help'), label: t('nav.help') },
     ...(data.can.restaurant_update || data.branches.some((b) => b.can_update)
       ? [{ href: ownerPath(restaurantId, 'settings'), label: t('nav.settings') }]
       : []),
@@ -61,6 +64,7 @@ export default async function RestaurantLayout({ children, params }: Props) {
           {t('nav.openPage')}
         </a>
       </div>
+      <BillingBanner restaurantId={restaurantId} summary={data.billing} timeZone={data.restaurant.timezone} />
       <SectionTabs items={tabs} label={t('nav.label')} />
       <div className="mt-6">{children}</div>
     </div>

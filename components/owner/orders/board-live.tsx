@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { buttonClasses } from '@/components/ui/button';
+import { isolateLtr } from '@/lib/i18n/format';
 import { arrivals } from '@/lib/orders/board';
 import { cn } from '@/lib/utils';
 
@@ -139,7 +140,8 @@ export function BoardLive({
     const fresh = arrivals(numbers, seen);
     writeNumber(key, Math.max(seen ?? 0, ...numbers));
     if (fresh.length === 0) return;
-    const shown = fresh.map((n) => `#${n}`).join(' · ');
+    // isolated: after Arabic words a bare #1004 would show as 1004#
+    const shown = fresh.map((n) => isolateLtr(`#${n}`)).join(' · ');
     const announce = window.setTimeout(() => setArrived(shown), 0);
     const hide = window.setTimeout(() => setArrived(null), 15_000);
     if (soundOn && audio.current?.state === 'running') ring(audio.current);

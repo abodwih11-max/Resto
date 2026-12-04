@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './test';
 import { createAdmin, signIn, signInAsAdmin, signOut } from './support';
 
 test('private pages need a sign-in and the interface follows the chosen language', async ({ page }) => {

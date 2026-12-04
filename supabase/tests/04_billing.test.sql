@@ -92,7 +92,7 @@ select tests.as_user(tests.id('admin'), 'aal2');
 select tests.lives(format($$select public.admin_reverse_payment(%L, 'transfer returned by the bank')$$, (select id from pay2)),
   'a mistaken payment is reversed');
 select tests.throws(format($$select public.admin_reverse_payment(%L, 'again')$$, (select id from pay2)),
-  '23505', null, 'a payment can be reversed only once');
+  'RB001', 'PAYMENT_NOT_REVERSIBLE', 'a payment can be reversed only once');
 select tests.as_superuser();
 select tests.eq((select sum(amount) from public.payments where invoice_id = (select id from inv)), 100.00,
   'the balance reflects the reversal');

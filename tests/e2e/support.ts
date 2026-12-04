@@ -174,7 +174,8 @@ function publicClient() {
  * A restaurant and its owner, made through the same database function the admin screens use, by an
  * admin signed in with the second factor over the API (fast set-up for the owner's journeys).
  */
-export async function createRestaurantViaApi(options: { trialDays?: number } = {}): Promise<OwnedRestaurant> {
+/** A fresh platform admin signed in over the API with the second factor (aal2), for set-ups. */
+export async function adminApiClient() {
   const admin = await createAdmin();
   const client = publicClient();
   const signedIn = await client.auth.signInWithPassword({ email: admin.email, password: admin.password });
@@ -186,6 +187,11 @@ export async function createRestaurantViaApi(options: { trialDays?: number } = {
     code: await totpCode(enrolled.data.totp.secret),
   });
   if (verified.error) throw verified.error;
+  return client;
+}
+
+export async function createRestaurantViaApi(options: { trialDays?: number } = {}): Promise<OwnedRestaurant> {
+  const client = await adminApiClient();
 
   const data = newRestaurantData();
   const service = createClient(env('NEXT_PUBLIC_SUPABASE_URL'), env('SUPABASE_SECRET_KEY'), {

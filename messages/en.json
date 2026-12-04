@@ -98,7 +98,28 @@
     "PERIOD_IN_PAST": "This period has already ended.",
     "PAUSE_TOO_LONG": "Orders can be paused for 24 hours at most.",
     "ORDER_TRANSITION_NOT_ALLOWED": "This order cannot move to that status from its current one.",
-    "STALE_STATUS": "This order's status just changed on another device. Check its current status."
+    "STALE_STATUS": "This order's status just changed on another device. Check its current status.",
+    "SUBSCRIPTION_NOT_FOUND": "This restaurant has no subscription.",
+    "SUBSCRIPTION_CANCELLED": "The subscription is cancelled.",
+    "YEARLY_PRICE_MISSING": "Set a yearly price first.",
+    "ONE_DISCOUNT_ONLY": "Choose one discount: a percentage or an amount.",
+    "PLAN_CODE_TAKEN": "Another plan already uses this code.",
+    "INVOICE_EXISTS": "An invoice for this period exists. Void it first to issue another one.",
+    "INVOICE_NOT_PAYABLE": "A payment cannot be recorded on this invoice.",
+    "INVOICE_NOT_VOIDABLE": "This invoice cannot be voided.",
+    "INVOICE_HAS_PAYMENTS": "The invoice has payments; reverse them first.",
+    "ITEMS_REQUIRED": "An invoice needs at least one line.",
+    "INVALID_AMOUNTS": "The invoice amounts are not valid.",
+    "INVALID_AMOUNT": "Enter an amount above zero with at most two decimals.",
+    "INVALID_METHOD": "Choose a payment method.",
+    "OVERPAYMENT": "The amount is more than what is left on the invoice.",
+    "INVALID_PROOF": "Upload a valid picture or PDF file.",
+    "PAYMENT_NOT_REVERSIBLE": "This payment was already reversed or cannot be reversed.",
+    "INVALID_SUBJECT": "Write a subject of 3 to 150 characters.",
+    "TOO_MANY_OPEN_TICKETS": "You have 10 requests still waiting; please wait for their answers first.",
+    "INVALID_DOCUMENT_NUMBER": "Invoice number: Latin letters, digits and / . _ - only, up to 40.",
+    "DOCUMENT_NUMBER_TAKEN": "This number is already recorded on another invoice.",
+    "INVALID_ALLOCATION_NUMBER": "Allocation number: digits only, up to 20."
   },
   "home": {
     "tagline": "A digital menu in your restaurant’s own look, with orders sent to WhatsApp.",
@@ -161,7 +182,11 @@
     "dashboard": "My dashboard",
     "admin": "Admin",
     "adminBadge": "Platform admin",
-    "main": "Main menu"
+    "main": "Main menu",
+    "plans": "Plans",
+    "finance": "Finance",
+    "settings": "Settings",
+    "support": "Support"
   },
   "notices": {
     "passwordUpdated": "Your new password has been saved."
@@ -343,7 +368,9 @@
       "orders30d": "Orders, last 30 days",
       "ordersTotal": "All orders",
       "openTickets": "Open support requests",
-      "aiCost": "AI cost this month"
+      "aiCost": "AI cost this month",
+      "billing": "Billing",
+      "manageBilling": "Manage billing"
     },
     "invoiceStatus": {
       "draft": "Draft",
@@ -368,7 +395,252 @@
       "became_grace_period": "Grace period started",
       "became_suspended": "Page suspended",
       "cancelled": "Subscription cancelled",
-      "other": "Change"
+      "other": "Change",
+      "payment_partial": "Partial payment",
+      "free_period": "Free period",
+      "terms_changed": "Subscription terms changed",
+      "tax_document": "Tax invoice recorded"
+    },
+    "billing": {
+      "title": "Billing · {name}",
+      "subscription": "Subscription",
+      "statusHint": {
+        "pending_payment": "Not paid yet: the page runs as a demonstration and orders do not arrive. Issue an invoice and record the payment, or grant a trial.",
+        "trial": "Trial: the page is live and receives orders until the trial ends.",
+        "active": "Paid: the page is live until the end of the paid period; then it falls behind if the next invoice is not paid.",
+        "payment_overdue": "The paid period has ended and the payment has not arrived. The page is still live.",
+        "grace_period": "Grace period: the page is live until the suspension date below.",
+        "suspended": "Suspended for non-payment: the page is off. A payment that covers today brings it back at once.",
+        "cancelled": "Cancelled: the page is off for good."
+      },
+      "status": "Status",
+      "plan": "Plan",
+      "cycle": "Billing cycle",
+      "cycleMonthly": "Monthly",
+      "cycleYearly": "Yearly",
+      "prices": "Prices",
+      "perMonth": "{price} a month",
+      "perYear": "{price} a year",
+      "setupFeeShort": "setup fee {price}",
+      "discount": "Discount",
+      "untilDate": "until {date}",
+      "delays": "Delays",
+      "delaysValue": "Overdue days: {overdue} · grace days: {grace}",
+      "trialEnds": "Trial ends",
+      "paidUntil": "Paid until",
+      "overdueSince": "Overdue since",
+      "graceStarts": "Grace period starts",
+      "suspendsOn": "Suspension date",
+      "terms": "Subscription terms",
+      "termsDescription": "This restaurant's price, discount and delays. They apply to new invoices only; issued invoices do not change.",
+      "termsSaved": "The terms were saved.",
+      "applyPlanPrices": "Copy the selected plan's prices and delays",
+      "applyPlanPricesHint": "When ticked, the plan's current prices are used instead of the fields below.",
+      "setup_fee": "Setup fee",
+      "monthly_price": "Monthly price",
+      "yearly_price": "Yearly price",
+      "overdueDays": "Overdue days",
+      "overdueDaysHint": "After the paid period ends, before the grace period (0 to 30).",
+      "graceDays": "Grace days",
+      "graceDaysHint": "Then the page is suspended (0 to 60).",
+      "discountKind": {
+        "none": "No discount",
+        "percent": "Percentage",
+        "amount": "Fixed amount"
+      },
+      "discountPercent": "Discount (%)",
+      "discountAmount": "Discount amount",
+      "discountEndsOn": "Discount ends on",
+      "discountEndsOnHint": "Empty for a permanent discount. It covers periods starting up to this day.",
+      "termsHint": "New delays apply at once to a restaurant that is behind (it may move from suspended back to its grace period, or the other way).",
+      "saveTerms": "Save the terms",
+      "planWithdrawn": "withdrawn",
+      "invoices": "Invoices",
+      "invoicesDescription": "An invoice is computed from the subscription's terms. Renewal invoices are issued automatically 7 days before the due day.",
+      "newInvoice": "New invoice",
+      "newInvoiceHint": "An invoice for one period (a month or a year, by the billing cycle) at the subscription's price, discount and tax.",
+      "periodStart": "Period starts",
+      "dueDate": "Due date",
+      "dueDateHint": "Empty: the first day of the period (or today if it has passed).",
+      "includeSetupFee": "Add the setup fee ({amount})",
+      "issueInvoice": "Issue the invoice",
+      "invoiceIssued": "The invoice was issued.",
+      "noInvoices": "No invoices yet.",
+      "bySystem": "automatic",
+      "period": "Period",
+      "paid": "Paid",
+      "outstanding": "Outstanding",
+      "voidReason": "Void reason",
+      "invoiceLines": "Invoice lines",
+      "tax": "Tax ({rate}%)",
+      "recordPayment": "Record a payment",
+      "paymentFor": "Payment for invoice {invoice}",
+      "amount": "Amount",
+      "method": "Method",
+      "paidOn": "Paid on",
+      "reference": "Reference",
+      "referenceHint": "Transfer or receipt number (optional).",
+      "proof": "Proof of payment",
+      "proofHint": "A picture or a PDF up to 4 MB (optional). Kept for the platform team only.",
+      "note": "Note",
+      "savePayment": "Record the payment",
+      "paymentRecorded": "The payment was recorded.",
+      "voidInvoice": "Void the invoice",
+      "voidHint": "A void invoice stays on record with its number and no longer counts. An invoice with payments cannot be voided.",
+      "invoiceVoided": "The invoice was voided.",
+      "reason": "Reason",
+      "confirm": "Confirm",
+      "reversePayment": "Reverse",
+      "reverseHint": "Payments are never deleted: a reversal with the negative amount is added, and the time the payment covered is taken back.",
+      "paymentReversed": "The reversal was recorded.",
+      "payments": "Payment ledger",
+      "paymentsDescription": "A ledger that is never edited or deleted; corrections are reversals.",
+      "noPayments": "No payments yet.",
+      "reversed": "reversed",
+      "viewProof": "View the proof",
+      "history": "Subscription history",
+      "noHistory": "No events yet.",
+      "emails": "Emails",
+      "emailsDescription": "Subscription alerts sent to the owner and the platform team.",
+      "noEmails": "No emails yet.",
+      "emailTemplate": {
+        "renewal_reminder": "Renewal reminder",
+        "trial_ending": "Trial ending",
+        "payment_due": "Payment due",
+        "grace_started": "Grace period started",
+        "suspended": "Page suspended",
+        "payment_received": "Payment received",
+        "reactivated": "Live again",
+        "payment_reversed": "Payment reversed",
+        "trial_started": "Trial started",
+        "cancelled": "Subscription cancelled",
+        "support_ticket": "Support request"
+      },
+      "emailStatus": {
+        "queued": "waiting",
+        "sending": "sending",
+        "sent": "sent",
+        "failed": "failed",
+        "cancelled": "dropped"
+      },
+      "cancelledNote": "The subscription is cancelled; no new invoices are issued for it.",
+      "taxDocument": "Tax invoice",
+      "allocation": "allocation no.",
+      "recordTaxDocument": "Record the tax invoice",
+      "editTaxDocument": "Edit the tax invoice",
+      "taxDocumentHint": "The official tax invoice is issued in the certified invoicing service; record its number here so the restaurant sees it. Leave both fields empty to remove it.",
+      "docNumber": "Tax invoice number",
+      "allocationNumber": "Allocation number (optional)",
+      "allocationHint": "From the Tax Authority, when the invoice needs one.",
+      "saveTaxDocument": "Save",
+      "taxDocumentSaved": "Tax invoice saved."
+    },
+    "plans": {
+      "title": "Plans",
+      "description": "A plan's prices are copied into a restaurant's subscription when it is created; changing them leaves existing subscriptions as they are.",
+      "new": "New plan",
+      "empty": "No plans yet.",
+      "public": "listed",
+      "active": "available",
+      "withdrawn": "withdrawn",
+      "monthlyPrice": "Monthly price",
+      "setupFee": "Setup fee",
+      "yearlyPrice": "Yearly price",
+      "trialDays": "Trial days",
+      "trialDaysHint": "The suggested length when granting a trial (0 to 90).",
+      "delays": "Delays",
+      "delaysValue": "Overdue days: {overdue} · grace days: {grace}",
+      "restaurants": "Restaurants on this plan",
+      "days": "{count, plural, =0 {no trial} one {1 day} other {{shown} days}}",
+      "edit": "Edit",
+      "saved": "The plan was saved.",
+      "code": "Plan code",
+      "codeHint": "A short Latin word that never changes, like basic or pro.",
+      "nameAr": "Name in Arabic",
+      "nameHe": "Name in Hebrew",
+      "nameEn": "Name in English",
+      "overdueDays": "Overdue days",
+      "graceDays": "Grace days",
+      "aiLimit": "Monthly AI limit ($)",
+      "aiLimitHint": "The ceiling of AI tool costs per restaurant per month.",
+      "isPublic": "Listed on the pricing page",
+      "isActive": "Available for new subscriptions",
+      "pricesHint": "To apply new prices to an existing restaurant: its billing page → subscription terms → copy the plan's prices.",
+      "save": "Save the plan"
+    },
+    "finance": {
+      "title": "Finance",
+      "description": "Revenue, receivables, renewals and expenses. Amounts in shekels; reversals are subtracted.",
+      "period": "Period",
+      "presets": {
+        "month": "This month",
+        "last_month": "Last month",
+        "quarter": "Last 3 months",
+        "year": "This year"
+      },
+      "from": "From",
+      "to": "To",
+      "show": "Show",
+      "showing": "From {from} to {to}",
+      "revenue": "Net revenue",
+      "revenueNote": "Payments: {payments} · restaurants: {restaurants} · average per restaurant: {average}",
+      "receivables": "Receivables",
+      "receivablesNote": "Overdue: {overdue} · open invoices: {invoices}",
+      "renewals": "Renewals in the next 30 days",
+      "renewalsNote": "Subscriptions renewing: {count} (expected amount with tax)",
+      "liveRestaurants": "Live restaurants",
+      "liveNote": "Active or in a trial",
+      "expenses": "Expenses",
+      "afterExpenses": "After expenses",
+      "afterExpensesNote": "Net revenue minus expenses (AI costs in dollars not included)",
+      "aiCost": "AI cost",
+      "aiCostNote": "In dollars, from the usage log",
+      "reversed": "Reversals",
+      "reversedNote": "Amounts refunded or reversed in the period",
+      "byMonth": "Revenue by month",
+      "byMonthNote": "By payment date",
+      "noPayments": "No payments in this period.",
+      "subscriptions": "Subscriptions by status",
+      "noSubscriptions": "No subscriptions yet.",
+      "expensesTitle": "Platform expenses",
+      "expensesDescription": "Hosting, email, AI and more, per month.",
+      "noExpenses": "No expenses in this period.",
+      "expenseAdded": "The expense was added.",
+      "month": "Month",
+      "amount": "Amount",
+      "category": "Category",
+      "categoryHint": "For example: hosting, email, marketing.",
+      "note": "Note",
+      "addExpense": "Add the expense",
+      "deleteExpense": "Delete",
+      "deleteConfirm": "Confirm deletion"
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "The platform's general settings.",
+      "billing": "Billing",
+      "billingDescription": "They apply to new invoices and to subscription emails.",
+      "taxPercent": "Tax rate (%)",
+      "taxPercentHint": "Added to new invoices, e.g. 18 for VAT, or 0.",
+      "instructions": "Payment instructions",
+      "instructionsHint": "Shown to owners on their subscription page and in payment emails: account number, accepted methods, a contact number.",
+      "instructionsAr": "In Arabic",
+      "instructionsHe": "In Hebrew",
+      "instructionsEn": "In English",
+      "saved": "The settings were saved.",
+      "save": "Save",
+      "adminEmail": "Alerts address of the platform team",
+      "adminEmailHint": "Receives copies of subscription alerts and support requests. Empty: every platform admin."
+    },
+    "support": {
+      "title": "Support requests",
+      "description": "Help requests from the restaurants, waiting ones first.",
+      "filter": "Filter by status",
+      "all": "All",
+      "empty": "No requests here.",
+      "status": "Status",
+      "setStatus": "Update the status",
+      "statusSaved": "The status was saved."
     }
   },
   "dashboard": {
@@ -401,7 +673,9 @@
       "allRestaurants": "← All my restaurants",
       "openPage": "Open your page",
       "orders": "Orders",
-      "stats": "Statistics"
+      "stats": "Statistics",
+      "billing": "Subscription",
+      "help": "Help"
     },
     "branchPicker": "Choose a branch",
     "common": {
@@ -1082,6 +1356,104 @@
         "alt": "QR code that opens {address}",
         "note": "This is how the card prints, in your page's languages."
       }
+    },
+    "billing": {
+      "title": "Subscription",
+      "description": "Your restaurant's subscription, invoices and payments.",
+      "subscription": "Your subscription",
+      "statusHint": {
+        "pending_payment": "The subscription is not active yet: your page runs as a demonstration and orders do not reach you until the first payment is recorded.",
+        "trial": "You are in your trial: your page is live and receives orders.",
+        "active": "Your subscription is active and your page is live.",
+        "payment_overdue": "The paid period has ended and the payment has not arrived yet. Your page is still live.",
+        "grace_period": "Your subscription is in its grace period: pay before the suspension date to keep your page live.",
+        "suspended": "Your page is suspended for non-payment and receives no orders. All your data is kept, and the page comes back as soon as the payment is recorded.",
+        "cancelled": "The subscription is cancelled."
+      },
+      "status": "Status",
+      "plan": "Plan",
+      "monthly": "monthly",
+      "yearly": "yearly",
+      "price": "Price",
+      "perMonth": "{price} a month",
+      "perYear": "{price} a year",
+      "discount": "Discount",
+      "untilDate": "until {date}",
+      "trialEnds": "Trial ends",
+      "paidUntil": "Paid until",
+      "suspendsOn": "Suspension date",
+      "owed": "Amount due",
+      "invoices": "Invoices",
+      "noInvoices": "No invoices yet.",
+      "dueOn": "due on {date}",
+      "details": "Details",
+      "tax": "Tax ({rate}%)",
+      "paidSoFar": "Paid so far",
+      "howToPay": "How to pay",
+      "noInstructions": "Contact the platform's team for payment details.",
+      "payments": "Payments",
+      "noPayments": "No payments yet.",
+      "reversal": "reversal",
+      "banner": {
+        "pending_payment": "Your subscription is waiting for its first payment; until then your page runs as a demonstration.",
+        "trial_ending": "Your trial ends on {date}.",
+        "renewal_soon": "Your paid period ends on {date}; the renewal invoice is on the subscription page.",
+        "payment_overdue": "Your subscription payment is late. Your page will be suspended on {date} if it does not arrive.",
+        "grace_period": "Your subscription is in its grace period: your page will be suspended on {date}.",
+        "suspended": "Your page is suspended for non-payment and receives no orders.",
+        "open": "Subscription page"
+      },
+      "taxDocument": "Tax invoice",
+      "allocation": "allocation no."
+    },
+    "help": {
+      "title": "Help",
+      "description": "Answers to common questions, and help from the platform's team.",
+      "faqTitle": "Common questions",
+      "faq": {
+        "orders": {
+          "q": "How do orders reach me?",
+          "a": "The customer sends the order from your restaurant's page; it is saved under Orders, then WhatsApp opens with a ready message to your number. Accept the order on the orders board and prepare it; the customer sees its status change too. An order not accepted in time is cancelled automatically."
+        },
+        "menu": {
+          "q": "How do I add a section or an item, or change a price?",
+          "a": "In Menu: add a section, then add its items with their prices and sizes. Add-ons (like sauces) are defined once under Add-ons and linked to items. Every change shows on your page within moments."
+        },
+        "photos": {
+          "q": "What photos suit the items?",
+          "a": "A clear photo of the item in good light, landscape or square. Every photo is improved automatically (size and orientation) and its location data is removed. Up to 4 MB per photo."
+        },
+        "hours": {
+          "q": "How do I change opening hours or close a day?",
+          "a": "In Opening hours, set each day's hours or close it. Outside them, customers see when you open next and cannot order."
+        },
+        "pause": {
+          "q": "We are too busy — how do I pause orders?",
+          "a": "On the orders board: pause orders for the time you choose. Your page stays visible to customers, and orders come back automatically when the time is up."
+        },
+        "qr": {
+          "q": "How do I print a QR code for the tables?",
+          "a": "From the QR code link on the home page: choose the place (table, poster, flyer), then print the card or download the picture. The code opens your restaurant's page, and the statistics count where visits came from."
+        },
+        "languages": {
+          "q": "In which languages does my page show?",
+          "a": "Arabic, Hebrew and English, as you enable them in Settings. Write item names and descriptions in every enabled language; otherwise they show in the main language."
+        },
+        "subscription": {
+          "q": "How do I pay the subscription, and what if I am late?",
+          "a": "How to pay and your invoices are on the Subscription page, and an email reminds you 7 days before the due day. When a payment is late your page keeps working during the grace period, then it is suspended until the payment is recorded — none of your data is deleted."
+        }
+      },
+      "askTitle": "Ask for help",
+      "askDescription": "Your request reaches the platform's team by email; follow its status here.",
+      "subject": "Subject",
+      "message": "Your message",
+      "messageHint": "What happened, what you saw on the screen, and when.",
+      "send": "Send the request",
+      "sent": "Your request reached the platform's team; we will answer soon.",
+      "requests": "Your requests",
+      "noRequests": "No requests yet.",
+      "askOwner": "To ask the platform's team for help, contact the restaurant's owner."
     }
   },
   "storefront": {
@@ -1293,5 +1665,79 @@
       "body": "Something went wrong for a moment. Please try again shortly.",
       "retry": "Try again"
     }
+  },
+  "emails": {
+    "greeting": "Hello,",
+    "aRestaurant": "your restaurant",
+    "footer": "An automatic message from {platform} about the subscription.",
+    "openBilling": "Open the subscription page",
+    "openAdmin": "Open the billing page",
+    "howToPay": "How to pay",
+    "details": {
+      "restaurant": "Restaurant",
+      "invoice": "Invoice",
+      "amount": "Amount",
+      "outstanding": "Amount due",
+      "dueDate": "Due date",
+      "period": "Period",
+      "paidUntil": "Paid until",
+      "suspendsOn": "Suspension date",
+      "reason": "Reason",
+      "status": "Subscription now",
+      "trialEnds": "Trial ends",
+      "from": "From",
+      "message": "Message"
+    },
+    "renewal_reminder": {
+      "subject": "Reminder: the subscription of {restaurant} renews on {date}",
+      "body": "The paid period of {restaurant} ends soon and the renewal is due on {date}. Please pay the invoice by then so the page keeps running without interruption."
+    },
+    "trial_ending": {
+      "subject": "The trial of {restaurant} ends on {date}",
+      "body": "The trial of {restaurant} ends on {date}. To keep the page live and receiving orders after that, please pay the first subscription."
+    },
+    "payment_due": {
+      "subject": "Payment due for the subscription of {restaurant}",
+      "body": "The paid period of {restaurant} has ended and payment is now due. The page is still live, and it will be suspended on {date} if the payment does not arrive."
+    },
+    "grace_started": {
+      "subject": "Grace period: the page of {restaurant} will be suspended on {date}",
+      "body": "The grace period of the subscription of {restaurant} has started. Without payment, the restaurant's page will be suspended on {date} and stop receiving orders."
+    },
+    "suspended": {
+      "subject": "The page of {restaurant} is suspended",
+      "body": "The page of {restaurant} has been suspended for non-payment and no longer receives orders. All data is kept, and the page comes back as soon as the payment is recorded."
+    },
+    "payment_received": {
+      "subject": "Payment received: {restaurant}",
+      "body": "We received a payment of {amount} for the subscription of {restaurant}. Thank you!"
+    },
+    "reactivated": {
+      "subject": "{restaurant} is live again",
+      "body": "A payment of {amount} was recorded, and the page of {restaurant} is live again, receiving orders."
+    },
+    "payment_reversed": {
+      "subject": "A payment of {restaurant} was reversed",
+      "body": "A payment of {amount} on the subscription of {restaurant} was reversed and no longer counts. The details are below."
+    },
+    "trial_started": {
+      "subject": "The trial of {restaurant} has started",
+      "body": "A free trial of {restaurant} has started and runs until {date}. The page is live and receiving orders."
+    },
+    "cancelled": {
+      "subject": "The subscription of {restaurant} was cancelled",
+      "body": "The subscription of {restaurant} was cancelled and the restaurant's page is off. To come back, contact the platform's team."
+    },
+    "openSupport": "Open the support requests",
+    "support_ticket": {
+      "subject": "Support request from {restaurant}: {subject}",
+      "body": "A new help request came from {restaurant}."
+    }
+  },
+  "ticketStatus": {
+    "open": "Open",
+    "in_progress": "In progress",
+    "resolved": "Resolved",
+    "closed": "Closed"
   }
 }

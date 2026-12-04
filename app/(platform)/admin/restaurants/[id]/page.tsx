@@ -6,6 +6,7 @@ import { PublicModeBadge, SubscriptionBadge } from '@/components/status-badges';
 import { buttonClasses, LinkButton } from '@/components/ui/button';
 import { Alert, Badge, Card, CardBody, CardHeader, InfoRow, PageHeader } from '@/components/ui/display';
 import { requireAdmin } from '@/lib/auth/context';
+import { billingEventKey } from '@/lib/billing';
 import { createServerSupabase } from '@/lib/db/server';
 import type { RestaurantProfile } from '@/lib/db/types';
 import { restaurantUrl, siteUrl } from '@/lib/env';
@@ -33,11 +34,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const locale = (await getLocale()) as Locale;
   return result.ok && result.data ? { title: pickLocalized(result.data.restaurant.name, locale) } : {};
 }
-
-const KNOWN_EVENTS = new Set([
-  'created', 'trial_started', 'payment_received', 'period_extended', 'payment_reversed',
-  'became_payment_overdue', 'became_grace_period', 'became_suspended', 'cancelled',
-]);
 
 export default async function RestaurantProfilePage({ params, searchParams }: Props) {
   const { id } = await params;
@@ -74,6 +70,9 @@ export default async function RestaurantProfilePage({ params, searchParams }: Pr
             <a href={restaurantUrl(restaurant.slug)} target="_blank" rel="noreferrer" className={buttonClasses('outline')}>
               {t('admin.profile.openPage')}
             </a>
+            <LinkButton href={`/admin/restaurants/${restaurant.id}/billing`} variant="secondary">
+              {t('admin.profile.billing')}
+            </LinkButton>
             <LinkButton href={`/admin/restaurants/${restaurant.id}/edit`} variant="secondary">
               {t('admin.profile.editInfo')}
             </LinkButton>
@@ -176,7 +175,14 @@ export default async function RestaurantProfilePage({ params, searchParams }: Pr
           </Card>
 
           <Card>
-            <CardHeader title={t('admin.profile.sectionSubscription')} />
+            <CardHeader
+              title={t('admin.profile.sectionSubscription')}
+              actions={
+                <LinkButton href={`/admin/restaurants/${restaurant.id}/billing`} variant="outline" size="sm">
+                  {t('admin.profile.manageBilling')}
+                </LinkButton>
+              }
+            />
             <CardBody className="space-y-4">
               {subscription ? (
                 <dl className="divide-y divide-stone-100">
@@ -247,7 +253,7 @@ export default async function RestaurantProfilePage({ params, searchParams }: Pr
                       </span>
                       <span className="w-full text-xs text-stone-500">
                         {formatDateTime(payment.paid_at, locale)}
-                        {payment.invoice_no ? ` · #${payment.invoice_no}` : ''}
+                        {payment.invoice_no ? ` · ${isolateLtr(`#${payment.invoice_no}`)}` : ''}
                       </span>
                     </li>
                   ))}
@@ -262,9 +268,7 @@ export default async function RestaurantProfilePage({ params, searchParams }: Pr
               {profile.billing_events.map((event) => (
                 <li key={event.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 sm:px-6">
                   <span className="font-medium text-stone-800">
-                    {KNOWN_EVENTS.has(event.event)
-                      ? t(`admin.billingEvent.${event.event as 'created'}`)
-                      : t('admin.billingEvent.other')}
+                    {t(`admin.billingEvent.${billingEventKey(event.event)}`)}
                   </span>
                   {event.to_status ? <SubscriptionBadge status={event.to_status} /> : null}
                   <span className="text-xs text-stone-500">

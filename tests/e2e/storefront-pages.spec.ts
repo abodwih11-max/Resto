@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './test';
 import sharp from 'sharp';
 import { addPhotosViaApi, createRestaurantViaApi, expectFitsScreen, setUpMenuViaApi, signIn, uniqueId } from './support';
 

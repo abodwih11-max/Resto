@@ -68,6 +68,9 @@ export IP_HASH_SECRET="e2e-only"
 export NEXT_TELEMETRY_DISABLED=1
 export E2E_PORT="$APP_PORT"
 export E2E_MAILBOX="fake"
+# billing emails go to the server log; the cron route answers this secret
+export MAIL_TRANSPORT="log"
+export CRON_SECRET="e2e-cron-secret"
 
 echo "== build"
 npx next build >"$LOG_DIR/build.log" 2>&1 || { tail -40 "$LOG_DIR/build.log"; exit 1; }
