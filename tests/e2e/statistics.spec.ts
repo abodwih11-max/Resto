@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './test';
 import {
   createRestaurantViaApi,
   expectFitsScreen,
@@ -53,7 +54,7 @@ test('visits and confirmed orders show up in the statistics, with where visitors
   await other.close();
 
   // 3. the owner accepts the order, then reads today's statistics
-  await page.context().setExtraHTTPHeaders({});
+  await page.context().setExtraHTTPHeaders({ 'x-forwarded-for': visitorAddress() }); // the owner, elsewhere
   await signIn(page, restaurant.ownerUsername, restaurant.ownerPassword);
   await page.waitForURL(/\/dashboard$/);
   await page.goto(`/dashboard/${restaurant.id}/orders`);

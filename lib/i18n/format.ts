@@ -29,6 +29,13 @@ export function formatDay(value: string | null | undefined, locale: Locale): str
 }
 
 /** A moment in time, shown in the platform's time zone. */
+/** A month ("2026-12") as "December 2026" in the interface language. */
+export function formatMonth(month: string, locale: Locale): string {
+  const date = new Date(`${month.slice(0, 7)}-01T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return month;
+  return new Intl.DateTimeFormat(formatLocale(locale), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
+}
+
 export function formatDateTime(value: string | Date | null | undefined, locale: Locale, timeZone = PLATFORM_TIME_ZONE): string {
   if (!value) return '';
   const date = value instanceof Date ? value : new Date(value);

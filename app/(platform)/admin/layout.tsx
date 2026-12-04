@@ -10,7 +10,17 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const t = await getTranslations('nav');
   return (
     <div className="min-h-dvh">
-      <AppHeader ctx={ctx} badge={t('adminBadge')} nav={[{ href: '/admin/restaurants', label: t('restaurants') }]} />
+      <AppHeader
+        ctx={ctx}
+        badge={t('adminBadge')}
+        nav={[
+          { href: '/admin/restaurants', label: t('restaurants') },
+          { href: '/admin/plans', label: t('plans') },
+          { href: '/admin/finance', label: t('finance') },
+          { href: '/admin/support', label: t('support') },
+          { href: '/admin/settings', label: t('settings') },
+        ]}
+      />
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">{children}</main>
     </div>
   );

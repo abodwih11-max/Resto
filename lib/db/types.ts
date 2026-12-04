@@ -263,7 +263,13 @@ export type DashboardRestaurant = {
     block: boolean;
     /** 'full' with analytics.read, 'products' with analytics.products only */
     stats: StatsScope | null;
+    /** billing.read: the subscription page and its banner (owners) */
+    billing: boolean;
+    /** support.use: help requests to the platform team (owners) */
+    support: boolean;
   };
+  /** the subscription's dates for the dashboard banner (null without billing.read) */
+  billing: SubscriptionSummary | null;
   /** orders nobody has looked at yet, in the branches this user sees */
   new_orders: number;
   branding: Branding | null;
@@ -617,4 +623,215 @@ export type DashboardStats = {
   };
   sources?: { source: string; visitors: number }[];
   daily?: { day: string; visitors: number; placed: number; confirmed: number; sales: number }[];
+};
+
+// ---------------------------------------------------------------------------------------------
+// Billing (milestone 7)
+
+export type BillingCycle = 'monthly' | 'yearly';
+export type InvoiceStatus = 'draft' | 'issued' | 'partially_paid' | 'paid' | 'void';
+export type PaymentMethodKind = 'cash' | 'bank_transfer' | 'card' | 'other';
+export const PAYMENT_METHODS = ['cash', 'bank_transfer', 'card', 'other'] as const satisfies readonly PaymentMethodKind[];
+
+/** The dates that explain a subscription's state (dashboard banner, emails). */
+export type SubscriptionSummary = {
+  status: SubscriptionStatus;
+  trial_ends_on: string | null;
+  period_end: string | null;
+  overdue_since: string | null;
+  /** the day the grace period starts / the page is switched off, while payment is overdue */
+  grace_starts_on: string | null;
+  suspends_on: string | null;
+};
+
+export type InvoiceItem = { kind: 'setup_fee' | 'subscription' | 'adjustment'; description: LocalizedText; quantity: number; amount: number };
+
+export type BillingInvoice = {
+  invoice_no: number | null;
+  status: InvoiceStatus;
+  currency: string;
+  subtotal: number;
+  discount: number;
+  tax_rate: number;
+  tax_amount: number;
+  total: number;
+  paid: number;
+  issue_date: string | null;
+  due_date: string | null;
+  period_start: string | null;
+  period_end: string | null;
+  /** the official tax invoice issued in the certified invoicing service, and its allocation number */
+  external_doc_id: string | null;
+  allocation_number: string | null;
+  items: InvoiceItem[];
+};
+
+export type AdminInvoice = BillingInvoice & { id: string; void_reason: string | null; by_system: boolean };
+
+export type AdminPayment = {
+  id: string;
+  kind: 'payment' | 'reversal';
+  amount: number;
+  currency: string;
+  method: PaymentMethodKind;
+  paid_at: string;
+  reference: string | null;
+  note: string | null;
+  has_proof: boolean;
+  invoice_no: number | null;
+  /** a payment that has a reversal row */
+  reversed: boolean;
+  recorded_by_name: string | null;
+  created_at: string;
+};
+
+export type BillingEventRow = {
+  id: number;
+  event: string;
+  from_status: SubscriptionStatus | null;
+  to_status: SubscriptionStatus | null;
+  as_of: string;
+  created_at: string;
+  actor_kind: 'user' | 'system';
+  actor_name: string | null;
+  data: Record<string, unknown>;
+};
+
+export type EmailStatus = 'queued' | 'sending' | 'sent' | 'failed' | 'cancelled';
+
+export type BillingEmailRow = {
+  id: string;
+  template: string;
+  recipient: string;
+  status: EmailStatus;
+  attempts: number;
+  created_at: string;
+  sent_at: string | null;
+  error: string | null;
+};
+
+/** admin_get_billing: everything the admin's billing page of one restaurant shows. */
+export type AdminBilling = {
+  restaurant: { id: string; slug: string; name: LocalizedText; default_locale: Locale; archived_at: string | null };
+  public_mode: PublicMode;
+  subscription: {
+    id: string;
+    status: SubscriptionStatus;
+    plan_code: string;
+    plan_name: LocalizedText;
+    billing_cycle: BillingCycle;
+    currency: string;
+    setup_fee: number;
+    monthly_price: number;
+    yearly_price: number | null;
+    discount_percent: number;
+    discount_amount: number;
+    discount_ends_on: string | null;
+    trial_ends_on: string | null;
+    current_period_start: string | null;
+    current_period_end: string | null;
+    overdue_since: string | null;
+    overdue_days: number;
+    grace_days: number;
+    grace_starts_on: string | null;
+    suspends_on: string | null;
+    /** the period a new invoice covers by default */
+    next_period_start: string;
+    setup_fee_invoiced: boolean;
+    status_changed_at: string;
+  };
+  plans: { code: string; name: LocalizedText; monthly_price: number; is_active: boolean }[];
+  invoices: AdminInvoice[];
+  payments: AdminPayment[];
+  events: BillingEventRow[];
+  emails: BillingEmailRow[];
+};
+
+/** admin_plans_overview */
+export type PlanOverview = Plan & {
+  overdue_days: number;
+  grace_days: number;
+  ai_monthly_limit_usd: number;
+  is_active: boolean;
+  /** restaurants on this plan (not cancelled) */
+  subscriptions: number;
+};
+
+export type BillingSettings = {
+  /** 0.18 = 18% */
+  tax_rate: number;
+  payment_instructions: LocalizedText;
+  admin_email: string | null;
+};
+
+/** admin_finance_report: shekels; reversals are negative payments. */
+export type FinanceReport = {
+  from: string;
+  to: string;
+  today: string;
+  currency: string;
+  /** per_restaurant: the net amount divided by the restaurants that paid in the period */
+  revenue: { net: number; payments: number; reversed: number; restaurants: number; per_restaurant: number };
+  monthly: { month: string; net: number }[];
+  receivables: { invoices: number; outstanding: number; overdue: number };
+  subscriptions: Partial<Record<SubscriptionStatus, number>>;
+  renewals: { count: number; amount: number };
+  expenses: { total: number; items: { id: string; month: string; category: string; amount: number; note: string | null }[] };
+  ai_cost_usd: number;
+};
+
+/** dashboard_get_billing: the owner's subscription page. */
+export type OwnerBilling = {
+  subscription: {
+    status: SubscriptionStatus;
+    plan_name: LocalizedText;
+    billing_cycle: BillingCycle;
+    currency: string;
+    monthly_price: number;
+    yearly_price: number | null;
+    discount_percent: number;
+    discount_amount: number;
+    discount_ends_on: string | null;
+    trial_ends_on: string | null;
+    current_period_end: string | null;
+    overdue_since: string | null;
+    grace_starts_on: string | null;
+    suspends_on: string | null;
+  };
+  public_mode: PublicMode;
+  invoices: BillingInvoice[];
+  payments: { kind: 'payment' | 'reversal'; amount: number; currency: string; method: PaymentMethodKind; paid_at: string; invoice_no: number | null }[];
+  instructions: LocalizedText;
+};
+
+/** A row of notification_logs as the email sender claims it (notifications_claim). */
+export type QueuedEmail = {
+  id: string;
+  restaurant_id: string | null;
+  template: string;
+  recipient: string;
+  locale: Locale;
+  payload: Record<string, unknown>;
+  attempts: number;
+};
+
+// ---------------------------------------------------------------------------------------------
+// Support requests
+
+export const TICKET_STATUSES = ['open', 'in_progress', 'resolved', 'closed'] as const;
+export type TicketStatus = (typeof TICKET_STATUSES)[number];
+
+export function isTicketStatus(value: unknown): value is TicketStatus {
+  return typeof value === 'string' && (TICKET_STATUSES as readonly string[]).includes(value);
+}
+
+/** support_list_tickets: a restaurant's own requests. */
+export type SupportTicket = { id: string; subject: string; body: string; status: TicketStatus; created_at: string; updated_at: string };
+
+/** admin_list_tickets: every restaurant's requests, for the platform team. */
+export type AdminTicket = SupportTicket & {
+  priority: 'low' | 'normal' | 'high';
+  restaurant: { id: string; name: LocalizedText; slug: string; default_locale: Locale };
+  from_name: string | null;
+  from_email: string | null;
 };

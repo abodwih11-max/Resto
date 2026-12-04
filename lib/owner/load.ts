@@ -3,6 +3,7 @@ import 'server-only';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import { createServerSupabase } from '@/lib/db/server';
+import { getOwnerBilling } from '@/lib/services/billing';
 import { getBranchSettings } from '@/lib/services/branch';
 import { getDashboardRestaurant } from '@/lib/services/dashboard';
 import { getMenuEditor } from '@/lib/services/menu';
@@ -61,4 +62,12 @@ export async function loadStats(restaurantId: string, from: string, to: string, 
   if (!isUuid(restaurantId) || (branchId && !isUuid(branchId))) notFound();
   const result = await getStats(await createServerSupabase(), restaurantId, { from, to, branchId });
   return result;
+}
+
+/** The subscription page: billing.read (owners); anyone else is told "not found". */
+export async function loadBilling(restaurantId: string) {
+  if (!isUuid(restaurantId)) notFound();
+  const result = await getOwnerBilling(await createServerSupabase(), restaurantId);
+  if (!result.ok) missing(result.error.key);
+  return result.data;
 }

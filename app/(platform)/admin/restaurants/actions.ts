@@ -2,11 +2,13 @@
 
 import { refresh, revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
 import { currentAdmin } from '@/lib/auth/context';
 import { storefrontChanged, storefrontLinkChanged } from '@/lib/cache';
 import { createServerSupabase } from '@/lib/db/server';
 import type { ErrorKey, FieldErrors } from '@/lib/errors';
 import { supabaseAuthAdmin } from '@/lib/integrations/auth-admin';
+import { sendQueuedEmailsNow } from '@/lib/notifications/send-now';
 import { sendUserResetLink, setUserPassword } from '@/lib/services/accounts';
 import { sendPasswordResetEmail } from '@/lib/services/auth';
 import {
@@ -118,6 +120,10 @@ export async function grantTrialAction(restaurantId: string, _prev: ActionState,
   // a demonstration page becomes a live one: orders now reach the restaurant
   storefrontChanged(restaurantId);
   revalidatePath('/admin/restaurants');
+  // the owner is told by email that the trial started
+  after(async () => {
+    await sendQueuedEmailsNow();
+  });
   refresh();
   return { done: true };
 }
@@ -133,6 +139,9 @@ export async function cancelSubscriptionAction(restaurantId: string, _prev: Acti
   if (!result.ok) return { error: result.error.key, values: { reason } };
   storefrontChanged(restaurantId);
   revalidatePath('/admin/restaurants');
+  after(async () => {
+    await sendQueuedEmailsNow();
+  });
   refresh();
   return { done: true };
 }

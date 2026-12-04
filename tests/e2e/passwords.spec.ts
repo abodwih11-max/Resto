@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './test';
 import { createAdmin, createRestaurantThroughUi, latestResetLink, newRestaurantData, signIn, signInAsAdmin, signOut } from './support';
 
 test('the admin sets a new owner password, then the owner resets it by email', async ({ page }) => {

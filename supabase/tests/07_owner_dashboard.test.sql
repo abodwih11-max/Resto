@@ -50,7 +50,7 @@ select tests.as_user(tests.id('owner_a'));
 select tests.eq(public.dashboard_get_restaurant(tests.id('rest_a')) ->> 'role', 'owner', 'the owner opens its dashboard');
 select tests.eq(public.dashboard_get_restaurant(tests.id('rest_a')) -> 'can',
   '{"menu_read": true, "menu_write": true, "branding_write": true, "restaurant_update": true,
-    "orders": true, "block": true, "stats": "full"}'::jsonb,
+    "orders": true, "block": true, "stats": "full", "billing": true, "support": true}'::jsonb,
   'the owner may change the menu, the branding and the restaurant, and sees orders and statistics');
 select tests.eq(jsonb_array_length(public.dashboard_get_restaurant(tests.id('rest_a')) -> 'branches'), 2,
   'the owner sees both branches');
@@ -82,7 +82,7 @@ select tests.throws(format('select public.menu_get_editor(%L)', tests.id('rest_a
 select tests.as_user(tests.id('menu_a'));
 select tests.eq(public.dashboard_get_restaurant(tests.id('rest_a')) -> 'can',
   '{"menu_read": true, "menu_write": true, "branding_write": true, "restaurant_update": false,
-    "orders": false, "block": false, "stats": "products"}'::jsonb,
+    "orders": false, "block": false, "stats": "products", "billing": false, "support": false}'::jsonb,
   'a menu manager works on the menu and the branding only (and sees the products statistics)');
 select tests.eq(public.dashboard_get_restaurant(tests.id('rest_a')) -> 'branches', '[]'::jsonb,
   'a menu manager sees no branch');

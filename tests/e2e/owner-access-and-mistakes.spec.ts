@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { test } from './test';
 import { createRestaurantViaApi, expectFitsScreen, signIn } from './support';
 
 test('a restaurant dashboard is closed to everyone but its own team', async ({ page }) => {

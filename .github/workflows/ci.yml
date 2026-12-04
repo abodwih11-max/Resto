@@ -61,6 +61,9 @@ jobs:
       E2E_MAILBOX: mailpit
       NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
       IP_HASH_SECRET: ci-only-not-a-secret
+      # billing emails go to the server log; the cron route answers this (test-only) secret
+      MAIL_TRANSPORT: log
+      CRON_SECRET: ci-only-cron-secret
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

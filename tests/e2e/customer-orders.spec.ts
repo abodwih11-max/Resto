@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
+import { test } from './test';
 import { asOwner, createRestaurantViaApi, expectFitsScreen, savedOrder, setUpMenuViaApi } from './support';
 
 // Milestone 5 exit criterion: a complete order from a phone screen in the fewest steps, from the
